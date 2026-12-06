@@ -1,0 +1,61 @@
+PASS src/__tests__/error.test.ts
+PASS src/__tests__/async-parsing.test.ts
+PASS src/__tests__/primitive.test.ts
+PASS src/__tests__/object.test.ts
+PASS src/__tests__/languageServerFeatures.test.ts
+PASS src/__tests__/refine.test.ts
+PASS src/__tests__/partials.test.ts
+PASS src/__tests__/catch.test.ts
+PASS src/__tests__/coerce.test.ts
+PASS src/__tests__/transformer.test.ts
+PASS src/__tests__/number.test.ts
+PASS src/__tests__/discriminatedUnions.test.ts
+PASS src/__tests__/function.test.ts
+PASS src/__tests__/deepmasking.test.ts
+PASS src/__tests__/all-errors.test.ts
+PASS src/__tests__/set.test.ts
+PASS src/__tests__/validations.test.ts
+PASS src/__tests__/recursive.test.ts
+PASS src/__tests__/map.test.ts
+PASS src/__tests__/default.test.ts
+PASS src/__tests__/pickomit.test.ts
+PASS src/__tests__/intersection.test.ts
+PASS src/__tests__/record.test.ts
+PASS src/__tests__/tuple.test.ts
+PASS src/__tests__/promise.test.ts
+PASS src/__tests__/nativeEnum.test.ts
+PASS src/__tests__/firstparty.test.ts
+PASS src/__tests__/bigint.test.ts
+PASS src/__tests__/array.test.ts
+PASS src/__tests__/enum.test.ts
+PASS src/__tests__/branded.test.ts
+PASS src/__tests__/async-refinements.test.ts
+PASS src/__tests__/unions.test.ts
+PASS src/__tests__/optional.test.ts
+PASS src/__tests__/nullable.test.ts
+PASS src/__tests__/instanceof.test.ts
+PASS src/__tests__/parser.test.ts
+PASS src/__tests__/literal.test.ts
+PASS src/__tests__/description.test.ts
+PASS src/__tests__/date.test.ts
+PASS src/__tests__/parseUtil.test.ts
+PASS src/__tests__/pipeline.test.ts
+PASS src/__tests__/base.test.ts
+PASS src/__tests__/object-in-es5-env.test.ts
+PASS src/__tests__/masking.test.ts
+PASS src/__tests__/anyunknown.test.ts
+PASS src/__tests__/safeparse.test.ts
+PASS src/__tests__/complex.test.ts
+PASS src/__tests__/generics.test.ts
+PASS src/__tests__/nan.test.ts
+PASS src/__tests__/object-augmentation.test.ts
+PASS src/__tests__/custom.test.ts
+PASS src/__tests__/mocker.test.ts
+PASS src/__tests__/void.test.ts
+PASS src/__tests__/string.test.ts
+
+Test Suites: 55 passed, 55 total
+Tests:       460 passed, 460 total
+Snapshots:   0 total
+Time:        10.458 s
+Ran all test suites.

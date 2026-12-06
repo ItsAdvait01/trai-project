@@ -1,0 +1,7 @@
+.venv/
+repositories/
+__pycache__/
+.coverage
+.pytest_cache/
+
+.DS_Store

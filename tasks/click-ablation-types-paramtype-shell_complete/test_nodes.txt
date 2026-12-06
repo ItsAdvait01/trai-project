@@ -1,0 +1,2 @@
+tests/test_shell_completion.py::test_argument_order
+tests/test_shell_completion.py::test_option_optional

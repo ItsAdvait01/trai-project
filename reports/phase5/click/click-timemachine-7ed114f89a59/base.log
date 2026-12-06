@@ -1,0 +1,62 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________________ test_custom_command_no_parens _________________________
+
+runner = <click.testing.CliRunner object at 0x10298b280>
+
+    def test_custom_command_no_parens(runner):
+        class CustomCommand(click.Command):
+            pass
+    
+        class CustomGroup(click.Group):
+            command_class = CustomCommand
+    
+        @click.group(cls=CustomGroup)
+        def grp():
+            pass
+    
+        @grp.command
+>       def cli():
+
+tests/test_command_decorators.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CustomGroup grp>
+args = (<function test_custom_command_no_parens.<locals>.cli at 0x102c57880>,)
+kwargs = {'cls': <class 'test_command_decorators.test_custom_command_no_parens.<locals>.CustomCommand'>}
+func = None
+
+    def command(
+        self, *args: t.Any, **kwargs: t.Any
+    ) -> t.Union[t.Callable[[t.Callable[..., t.Any]], Command], Command]:
+        """A shortcut decorator for declaring and attaching a command to
+        the group. This takes the same arguments as :func:`command` and
+        immediately registers the created command with this group by
+        calling :meth:`add_command`.
+    
+        To customize the command class used, set the
+        :attr:`command_class` attribute.
+    
+        .. versionchanged:: 8.1
+            This decorator can be applied without parentheses.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`command_class` attribute.
+        """
+        from .decorators import command
+    
+        if self.command_class and kwargs.get("cls") is None:
+            kwargs["cls"] = self.command_class
+    
+        func: t.Optional[t.Callable[..., t.Any]] = None
+    
+        if args and callable(args[0]):
+>           assert (
+                len(args) == 1 and not kwargs
+            ), "Use 'command(**kwargs)(callable)' to provide arguments."
+E           AssertionError: Use 'command(**kwargs)(callable)' to provide arguments.
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmps7ko3_o8/checkout/src/click/core.py:1880: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_command_decorators.py::test_custom_command_no_parens - Asse...
+1 failed in 0.08s

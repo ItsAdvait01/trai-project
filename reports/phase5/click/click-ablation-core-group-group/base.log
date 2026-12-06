@@ -1,0 +1,290 @@
+FFxFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_________________________ test_nested_subcommand_help __________________________
+
+runner = <click.testing.CliRunner object at 0x1050d7790>
+
+    def test_nested_subcommand_help(runner):
+        @click.group()
+        @click.argument("arg1")
+        @click.option("--opt1")
+        def cli(arg1, opt1):
+            pass
+    
+>       @cli.group()
+
+tests/test_arguments.py:371: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, args = (), kwargs = {}
+
+    def group(
+        self, *args: t.Any, **kwargs: t.Any
+    ) -> t.Union[t.Callable[[t.Callable[..., t.Any]], "Group"], "Group"]:
+        """A shortcut decorator for declaring and attaching a group to
+        the group. This takes the same arguments as :func:`group` and
+        immediately registers the created group with this group by
+        calling :meth:`add_command`.
+    
+        To customize the group class used, set the :attr:`group_class`
+        attribute.
+    
+        .. versionchanged:: 8.1
+            This decorator can be applied without parentheses.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`group_class` attribute.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmppls46pin/checkout/src/click/core.py:1928: NotImplementedError
+______________________________ test_hidden_group _______________________________
+
+runner = <click.testing.CliRunner object at 0x1046b1780>
+
+    def test_hidden_group(runner):
+        @click.group()
+        def cli():
+            pass
+    
+>       @cli.group(hidden=True)
+
+tests/test_basic.py:528: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, args = (), kwargs = {'hidden': True}
+
+    def group(
+        self, *args: t.Any, **kwargs: t.Any
+    ) -> t.Union[t.Callable[[t.Callable[..., t.Any]], "Group"], "Group"]:
+        """A shortcut decorator for declaring and attaching a group to
+        the group. This takes the same arguments as :func:`group` and
+        immediately registers the created group with this group by
+        calling :meth:`add_command`.
+    
+        To customize the group class used, set the :attr:`group_class`
+        attribute.
+    
+        .. versionchanged:: 8.1
+            This decorator can be applied without parentheses.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`group_class` attribute.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmppls46pin/checkout/src/click/core.py:1928: NotImplementedError
+_____________________________ test_group_no_parens _____________________________
+
+runner = <click.testing.CliRunner object at 0x1046e9ba0>
+
+    def test_group_no_parens(runner):
+        @click.group
+        def grp():
+            click.echo("grp1")
+    
+        @grp.command
+        def cmd1():
+            click.echo("cmd1")
+    
+        @grp.group
+>       def grp2():
+
+tests/test_command_decorators.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group grp>
+args = (<function test_group_no_parens.<locals>.grp2 at 0x10503fbe0>,)
+kwargs = {}
+
+    def group(
+        self, *args: t.Any, **kwargs: t.Any
+    ) -> t.Union[t.Callable[[t.Callable[..., t.Any]], "Group"], "Group"]:
+        """A shortcut decorator for declaring and attaching a group to
+        the group. This takes the same arguments as :func:`group` and
+        immediately registers the created group with this group by
+        calling :meth:`add_command`.
+    
+        To customize the group class used, set the :attr:`group_class`
+        attribute.
+    
+        .. versionchanged:: 8.1
+            This decorator can be applied without parentheses.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`group_class` attribute.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmppls46pin/checkout/src/click/core.py:1928: NotImplementedError
+____________________________ test_group_group_class ____________________________
+
+runner = <click.testing.CliRunner object at 0x104cb9ed0>
+
+    def test_group_group_class(runner):
+        """A group with a custom ``group_class`` should create subgroups
+        of that type by default.
+        """
+    
+        class CustomSubGroup(click.Group):
+            pass
+    
+        class CustomGroup(click.Group):
+            group_class = CustomSubGroup
+    
+        group = CustomGroup()
+>       subgroup = group.group()(lambda: None)
+
+tests/test_custom_classes.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CustomGroup None>, args = (), kwargs = {}
+
+    def group(
+        self, *args: t.Any, **kwargs: t.Any
+    ) -> t.Union[t.Callable[[t.Callable[..., t.Any]], "Group"], "Group"]:
+        """A shortcut decorator for declaring and attaching a group to
+        the group. This takes the same arguments as :func:`group` and
+        immediately registers the created group with this group by
+        calling :meth:`add_command`.
+    
+        To customize the group class used, set the :attr:`group_class`
+        attribute.
+    
+        .. versionchanged:: 8.1
+            This decorator can be applied without parentheses.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`group_class` attribute.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmppls46pin/checkout/src/click/core.py:1928: NotImplementedError
+_________________________ test_group_group_class_self __________________________
+
+runner = <click.testing.CliRunner object at 0x104e4a200>
+
+    def test_group_group_class_self(runner):
+        """A group with ``group_class = type`` should create subgroups of
+        the same type as itself.
+        """
+    
+        class CustomGroup(click.Group):
+            group_class = type
+    
+        group = CustomGroup()
+>       subgroup = group.group()(lambda: None)
+
+tests/test_custom_classes.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CustomGroup None>, args = (), kwargs = {}
+
+    def group(
+        self, *args: t.Any, **kwargs: t.Any
+    ) -> t.Union[t.Callable[[t.Callable[..., t.Any]], "Group"], "Group"]:
+        """A shortcut decorator for declaring and attaching a group to
+        the group. This takes the same arguments as :func:`group` and
+        immediately registers the created group with this group by
+        calling :meth:`add_command`.
+    
+        To customize the group class used, set the :attr:`group_class`
+        attribute.
+    
+        .. versionchanged:: 8.1
+            This decorator can be applied without parentheses.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`group_class` attribute.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmppls46pin/checkout/src/click/core.py:1928: NotImplementedError
+_______________________ test_wrapping_long_command_name ________________________
+
+runner = <click.testing.CliRunner object at 0x1050d7850>
+
+    def test_wrapping_long_command_name(runner):
+        @click.group()
+        def cli():
+            """Top level command"""
+    
+>       @cli.group()
+
+tests/test_formatting.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, args = (), kwargs = {}
+
+    def group(
+        self, *args: t.Any, **kwargs: t.Any
+    ) -> t.Union[t.Callable[[t.Callable[..., t.Any]], "Group"], "Group"]:
+        """A shortcut decorator for declaring and attaching a group to
+        the group. This takes the same arguments as :func:`group` and
+        immediately registers the created group with this group by
+        calling :meth:`add_command`.
+    
+        To customize the group class used, set the :attr:`group_class`
+        attribute.
+    
+        .. versionchanged:: 8.1
+            This decorator can be applied without parentheses.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`group_class` attribute.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmppls46pin/checkout/src/click/core.py:1928: NotImplementedError
+______________________ test_wrapping_long_options_strings ______________________
+
+runner = <click.testing.CliRunner object at 0x1046f3d60>
+
+    def test_wrapping_long_options_strings(runner):
+        @click.group()
+        def cli():
+            """Top level command"""
+    
+>       @cli.group()
+
+tests/test_formatting.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, args = (), kwargs = {}
+
+    def group(
+        self, *args: t.Any, **kwargs: t.Any
+    ) -> t.Union[t.Callable[[t.Callable[..., t.Any]], "Group"], "Group"]:
+        """A shortcut decorator for declaring and attaching a group to
+        the group. This takes the same arguments as :func:`group` and
+        immediately registers the created group with this group by
+        calling :meth:`add_command`.
+    
+        To customize the group class used, set the :attr:`group_class`
+        attribute.
+    
+        .. versionchanged:: 8.1
+            This decorator can be applied without parentheses.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`group_class` attribute.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmppls46pin/checkout/src/click/core.py:1928: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_arguments.py::test_nested_subcommand_help - NotImplementedE...
+FAILED tests/test_basic.py::test_hidden_group - NotImplementedError
+FAILED tests/test_command_decorators.py::test_group_no_parens - NotImplemente...
+FAILED tests/test_custom_classes.py::test_group_group_class - NotImplementedE...
+FAILED tests/test_custom_classes.py::test_group_group_class_self - NotImpleme...
+FAILED tests/test_formatting.py::test_wrapping_long_command_name - NotImpleme...
+FAILED tests/test_formatting.py::test_wrapping_long_options_strings - NotImpl...
+7 failed, 1 xfailed in 0.41s

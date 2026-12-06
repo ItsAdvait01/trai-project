@@ -1,0 +1,216 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_____________________ test_nargs_envvar[-1-a b c-expect4] ______________________
+
+runner = <click.testing.CliRunner object at 0x104868bb0>, nargs = -1
+value = 'a b c', expect = ('a', 'b', 'c')
+
+    @pytest.mark.parametrize(
+        ("nargs", "value", "expect"),
+        [
+            (2, "", None),
+            (2, "a", "Takes 2 values but 1 was given."),
+            (2, "a b", ("a", "b")),
+            (2, "a b c", "Takes 2 values but 3 were given."),
+            (-1, "a b c", ("a", "b", "c")),
+            (-1, "", ()),
+        ],
+    )
+    def test_nargs_envvar(runner, nargs, value, expect):
+        if nargs == -1:
+            param = click.argument("arg", envvar="X", nargs=nargs)
+        else:
+            param = click.option("--arg", envvar="X", nargs=nargs)
+    
+        @click.command()
+        @param
+        def cmd(arg):
+            return arg
+    
+        result = runner.invoke(cmd, env={"X": value}, standalone_mode=False)
+    
+        if isinstance(expect, str):
+            assert isinstance(result.exception, click.BadParameter)
+            assert expect in result.exception.format_message()
+        else:
+>           assert result.return_value == expect
+E           AssertionError: assert None == ('a', 'b', 'c')
+E            +  where None = <Result NotImplementedError()>.return_value
+
+tests/test_arguments.py:198: AssertionError
+_________ test_nargs_envvar[2-a b c-Takes 2 values but 3 were given.] __________
+
+runner = <click.testing.CliRunner object at 0x1054bb280>, nargs = 2
+value = 'a b c', expect = 'Takes 2 values but 3 were given.'
+
+    @pytest.mark.parametrize(
+        ("nargs", "value", "expect"),
+        [
+            (2, "", None),
+            (2, "a", "Takes 2 values but 1 was given."),
+            (2, "a b", ("a", "b")),
+            (2, "a b c", "Takes 2 values but 3 were given."),
+            (-1, "a b c", ("a", "b", "c")),
+            (-1, "", ()),
+        ],
+    )
+    def test_nargs_envvar(runner, nargs, value, expect):
+        if nargs == -1:
+            param = click.argument("arg", envvar="X", nargs=nargs)
+        else:
+            param = click.option("--arg", envvar="X", nargs=nargs)
+    
+        @click.command()
+        @param
+        def cmd(arg):
+            return arg
+    
+        result = runner.invoke(cmd, env={"X": value}, standalone_mode=False)
+    
+        if isinstance(expect, str):
+>           assert isinstance(result.exception, click.BadParameter)
+E           AssertionError: assert False
+E            +  where False = isinstance(NotImplementedError(), <class 'click.exceptions.BadParameter'>)
+E            +    where NotImplementedError() = <Result NotImplementedError()>.exception
+E            +    and   <class 'click.exceptions.BadParameter'> = click.BadParameter
+
+tests/test_arguments.py:195: AssertionError
+_______________________ test_nargs_envvar[2-a b-expect2] _______________________
+
+runner = <click.testing.CliRunner object at 0x104871d80>, nargs = 2
+value = 'a b', expect = ('a', 'b')
+
+    @pytest.mark.parametrize(
+        ("nargs", "value", "expect"),
+        [
+            (2, "", None),
+            (2, "a", "Takes 2 values but 1 was given."),
+            (2, "a b", ("a", "b")),
+            (2, "a b c", "Takes 2 values but 3 were given."),
+            (-1, "a b c", ("a", "b", "c")),
+            (-1, "", ()),
+        ],
+    )
+    def test_nargs_envvar(runner, nargs, value, expect):
+        if nargs == -1:
+            param = click.argument("arg", envvar="X", nargs=nargs)
+        else:
+            param = click.option("--arg", envvar="X", nargs=nargs)
+    
+        @click.command()
+        @param
+        def cmd(arg):
+            return arg
+    
+        result = runner.invoke(cmd, env={"X": value}, standalone_mode=False)
+    
+        if isinstance(expect, str):
+            assert isinstance(result.exception, click.BadParameter)
+            assert expect in result.exception.format_message()
+        else:
+>           assert result.return_value == expect
+E           AssertionError: assert None == ('a', 'b')
+E            +  where None = <Result NotImplementedError()>.return_value
+
+tests/test_arguments.py:198: AssertionError
+____________ test_nargs_envvar[2-a-Takes 2 values but 1 was given.] ____________
+
+runner = <click.testing.CliRunner object at 0x104834b20>, nargs = 2, value = 'a'
+expect = 'Takes 2 values but 1 was given.'
+
+    @pytest.mark.parametrize(
+        ("nargs", "value", "expect"),
+        [
+            (2, "", None),
+            (2, "a", "Takes 2 values but 1 was given."),
+            (2, "a b", ("a", "b")),
+            (2, "a b c", "Takes 2 values but 3 were given."),
+            (-1, "a b c", ("a", "b", "c")),
+            (-1, "", ()),
+        ],
+    )
+    def test_nargs_envvar(runner, nargs, value, expect):
+        if nargs == -1:
+            param = click.argument("arg", envvar="X", nargs=nargs)
+        else:
+            param = click.option("--arg", envvar="X", nargs=nargs)
+    
+        @click.command()
+        @param
+        def cmd(arg):
+            return arg
+    
+        result = runner.invoke(cmd, env={"X": value}, standalone_mode=False)
+    
+        if isinstance(expect, str):
+>           assert isinstance(result.exception, click.BadParameter)
+E           AssertionError: assert False
+E            +  where False = isinstance(NotImplementedError(), <class 'click.exceptions.BadParameter'>)
+E            +    where NotImplementedError() = <Result NotImplementedError()>.exception
+E            +    and   <class 'click.exceptions.BadParameter'> = click.BadParameter
+
+tests/test_arguments.py:195: AssertionError
+____________________ test_nargs_envvar_only_if_values_empty ____________________
+
+runner = <click.testing.CliRunner object at 0x1050b37c0>
+
+    def test_nargs_envvar_only_if_values_empty(runner):
+        @click.command()
+        @click.argument("arg", envvar="X", nargs=-1)
+        def cli(arg):
+            return arg
+    
+        result = runner.invoke(cli, ["a", "b"], standalone_mode=False)
+        assert result.return_value == ("a", "b")
+    
+        result = runner.invoke(cli, env={"X": "a"}, standalone_mode=False)
+>       assert result.return_value == ("a",)
+E       AssertionError: assert None == ('a',)
+E        +  where None = <Result NotImplementedError()>.return_value
+
+tests/test_arguments.py:211: AssertionError
+_____________________________ test_multiple_envvar _____________________________
+
+runner = <click.testing.CliRunner object at 0x104865b10>
+
+    def test_multiple_envvar(runner):
+        @click.command()
+        @click.option("--arg", multiple=True)
+        def cmd(arg):
+            click.echo("|".join(arg))
+    
+        result = runner.invoke(
+            cmd, [], auto_envvar_prefix="TEST", env={"TEST_ARG": "foo bar baz"}
+        )
+>       assert not result.exception
+E       assert not NotImplementedError()
+E        +  where NotImplementedError() = <Result NotImplementedError()>.exception
+
+tests/test_options.py:177: AssertionError
+______________________________ test_nargs_envvar _______________________________
+
+runner = <click.testing.CliRunner object at 0x1050b17b0>
+
+    def test_nargs_envvar(runner):
+        @click.command()
+        @click.option("--arg", nargs=2)
+        def cmd(arg):
+            click.echo("|".join(arg))
+    
+        result = runner.invoke(
+            cmd, [], auto_envvar_prefix="TEST", env={"TEST_ARG": "foo bar"}
+        )
+>       assert not result.exception
+E       assert not NotImplementedError()
+E        +  where NotImplementedError() = <Result NotImplementedError()>.exception
+
+tests/test_options.py:381: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_arguments.py::test_nargs_envvar[-1-a b c-expect4] - Asserti...
+FAILED tests/test_arguments.py::test_nargs_envvar[2-a b c-Takes 2 values but 3 were given.]
+FAILED tests/test_arguments.py::test_nargs_envvar[2-a b-expect2] - AssertionE...
+FAILED tests/test_arguments.py::test_nargs_envvar[2-a-Takes 2 values but 1 was given.]
+FAILED tests/test_arguments.py::test_nargs_envvar_only_if_values_empty - Asse...
+FAILED tests/test_options.py::test_multiple_envvar - assert not NotImplemente...
+FAILED tests/test_options.py::test_nargs_envvar - assert not NotImplementedEr...
+7 failed in 0.21s

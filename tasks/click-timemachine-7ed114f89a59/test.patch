@@ -1,0 +1,31 @@
+diff --git a/tests/test_command_decorators.py b/tests/test_command_decorators.py
+index 9d54d7b27b71f1f04fa3ca6827e591aa59f2d29d..cfdab3c31f944e8532899bda170e325b2b708504 100644
+--- a/tests/test_command_decorators.py
++++ b/tests/test_command_decorators.py
+@@ -11,6 +11,26 @@ def test_command_no_parens(runner):
+     assert result.output == "hello\n"
+ 
+ 
++def test_custom_command_no_parens(runner):
++    class CustomCommand(click.Command):
++        pass
++
++    class CustomGroup(click.Group):
++        command_class = CustomCommand
++
++    @click.group(cls=CustomGroup)
++    def grp():
++        pass
++
++    @grp.command
++    def cli():
++        click.echo("hello custom command class")
++
++    result = runner.invoke(cli)
++    assert result.exception is None
++    assert result.output == "hello custom command class\n"
++
++
+ def test_group_no_parens(runner):
+     @click.group
+     def grp():

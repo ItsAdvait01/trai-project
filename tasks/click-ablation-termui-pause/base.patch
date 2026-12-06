@@ -1,0 +1,102 @@
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -766,19 +766,4 @@
+     :param err: if set to message goes to ``stderr`` instead of
+                 ``stdout``, the same as with echo.
+     """
+-    if not isatty(sys.stdin) or not isatty(sys.stdout):
+-        return
+-
+-    if info is None:
+-        info = _("Press any key to continue...")
+-
+-    try:
+-        if info:
+-            echo(info, nl=False, err=err)
+-        try:
+-            getchar()
+-        except (KeyboardInterrupt, EOFError):
+-            pass
+-    finally:
+-        if info:
+-            echo(err=err)
++    raise NotImplementedError
+--- a/tests/test_testing.py
++++ b/tests/test_testing.py
+@@ -220,15 +220,6 @@
+     assert result.exception
+ 
+ 
+-def test_with_color_but_pause_not_blocking():
+-    @click.command()
+-    def cli():
+-        click.pause()
+-
+-    runner = CliRunner()
+-    result = runner.invoke(cli, color=True)
+-    assert not result.exception
+-    assert result.output == ""
+ 
+ 
+ def test_exit_code_and_output_from_sys_exit():
+--- a/tests/test_utils.py
++++ b/tests/test_utils.py
+@@ -247,58 +247,6 @@
+     assert type(value) is int  # noqa E721
+ 
+ 
+-@pytest.mark.skipif(WIN, reason="Test too complex to make work windows.")
+-def test_echo_writing_to_standard_error(capfd, monkeypatch):
+-    def emulate_input(text):
+-        """Emulate keyboard input."""
+-        monkeypatch.setattr(sys, "stdin", StringIO(text))
+-
+-    click.echo("Echo to standard output")
+-    out, err = capfd.readouterr()
+-    assert out == "Echo to standard output\n"
+-    assert err == ""
+-
+-    click.echo("Echo to standard error", err=True)
+-    out, err = capfd.readouterr()
+-    assert out == ""
+-    assert err == "Echo to standard error\n"
+-
+-    emulate_input("asdlkj\n")
+-    click.prompt("Prompt to stdin")
+-    out, err = capfd.readouterr()
+-    assert out == "Prompt to stdin: "
+-    assert err == ""
+-
+-    emulate_input("asdlkj\n")
+-    click.prompt("Prompt to stderr", err=True)
+-    out, err = capfd.readouterr()
+-    assert out == " "
+-    assert err == "Prompt to stderr:"
+-
+-    emulate_input("y\n")
+-    click.confirm("Prompt to stdin")
+-    out, err = capfd.readouterr()
+-    assert out == "Prompt to stdin [y/N]: "
+-    assert err == ""
+-
+-    emulate_input("y\n")
+-    click.confirm("Prompt to stderr", err=True)
+-    out, err = capfd.readouterr()
+-    assert out == " "
+-    assert err == "Prompt to stderr [y/N]:"
+-
+-    monkeypatch.setattr(click.termui, "isatty", lambda x: True)
+-    monkeypatch.setattr(click.termui, "getchar", lambda: " ")
+-
+-    click.pause("Pause to stdout")
+-    out, err = capfd.readouterr()
+-    assert out == "Pause to stdout\n"
+-    assert err == ""
+-
+-    click.pause("Pause to stderr", err=True)
+-    out, err = capfd.readouterr()
+-    assert out == ""
+-    assert err == "Pause to stderr\n"
+ 
+ 
+ def test_echo_with_capsys(capsys):

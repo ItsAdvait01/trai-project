@@ -1,0 +1,24 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index a6fc501e263aa51cfd751999302ad626302f2786..b03a76039372501a7518d1d7e484684ba49ba2e9 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1871,9 +1871,6 @@ class Group(MultiCommand):
+         """
+         from .decorators import command
+ 
+-        if self.command_class and kwargs.get("cls") is None:
+-            kwargs["cls"] = self.command_class
+-
+         func: t.Optional[t.Callable[..., t.Any]] = None
+ 
+         if args and callable(args[0]):
+@@ -1883,6 +1880,9 @@ class Group(MultiCommand):
+             (func,) = args
+             args = ()
+ 
++        if self.command_class and kwargs.get("cls") is None:
++            kwargs["cls"] = self.command_class
++
+         def decorator(f: t.Callable[..., t.Any]) -> Command:
+             cmd: Command = command(*args, **kwargs)(f)
+             self.add_command(cmd)

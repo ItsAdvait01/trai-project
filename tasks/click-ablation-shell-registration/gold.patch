@@ -1,0 +1,16 @@
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -423,7 +423,12 @@
+     :param name: Name to register the class under. Defaults to the
+         class's ``name`` attribute.
+     """
+-    raise NotImplementedError
++    if name is None:
++        name = cls.name
++
++    _available_shells[name] = cls
++
++    return cls
+ 
+ 
+ def get_completion_class(shell: str) -> t.Optional[t.Type[ShellComplete]]:

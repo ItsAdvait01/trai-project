@@ -1,0 +1,54 @@
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -151,7 +151,7 @@
+ 
+         .. versionadded:: 8.0
+         """
+-        return []
++        raise NotImplementedError
+ 
+ 
+ class CompositeParamType(ParamType):
+--- a/tests/test_shell_completion.py
++++ b/tests/test_shell_completion.py
+@@ -73,21 +73,6 @@
+     assert _get_words(cli, ["no"], "--") == []
+ 
+ 
+-def test_argument_order():
+-    cli = Command(
+-        "cli",
+-        params=[
+-            Argument(["plain"]),
+-            Argument(["c1"], type=Choice(["a1", "a2", "b"])),
+-            Argument(["c2"], type=Choice(["c1", "c2", "d"])),
+-        ],
+-    )
+-    # first argument has no completions
+-    assert _get_words(cli, [], "") == []
+-    assert _get_words(cli, [], "a") == []
+-    # first argument filled, now completion can happen
+-    assert _get_words(cli, ["x"], "a") == ["a1", "a2"]
+-    assert _get_words(cli, ["x", "b"], "d") == ["d"]
+ 
+ 
+ def test_argument_default():
+@@ -137,18 +122,6 @@
+     assert _get_words(cli, ["-c"], "-") == ["--help"]
+ 
+ 
+-def test_option_optional():
+-    cli = Command(
+-        "cli",
+-        add_help_option=False,
+-        params=[
+-            Option(["--name"], is_flag=False, flag_value="value"),
+-            Option(["--flag"], is_flag=True),
+-        ],
+-    )
+-    assert _get_words(cli, ["--name"], "") == []
+-    assert _get_words(cli, ["--name"], "-") == ["--flag"]
+-    assert _get_words(cli, ["--name", "--flag"], "-") == []
+ 
+ 
+ @pytest.mark.parametrize(

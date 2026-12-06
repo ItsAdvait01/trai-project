@@ -1,0 +1,1 @@
+tests/test_command_decorators.py::test_custom_command_no_parens

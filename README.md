@@ -1,0 +1,48 @@
+# Tri-Mode Coding Task Factory
+
+The Ablation engine scans Click 8.1.8 for documented public functions and methods exercised by 2–8 pytest cases. A seed selects one candidate reproducibly from the coverage run. It replaces the implementation with a stub and holds out the covering module-level test functions, including their decorators. For parametrized tests the whole function is held out and the recorded node IDs identify the grading cases.
+
+## Reproduce the candidate
+
+From the project root, using Python 3.10:
+
+```sh
+git clone --depth 1 --branch 8.1.8 https://github.com/pallets/click.git repositories/click
+python3 -m venv .venv
+.venv/bin/pip install 'pytest==8.4.2' 'pytest-cov==5.0.0' 'coverage==7.16.2' -e ./repositories/click
+(cd repositories/click && ../../.venv/bin/python -m pytest --cov=click --cov-context=test --cov-report=)
+.venv/bin/python -m src.generators.ablation_engine --seed 0
+```
+
+The generator checks the pinned commit and prints the generated task directory under `tasks/`. The original shell registration example is also available there. Changing the seed can select a different target. Prompts come from public docstrings and category labels are provisional. To prepare solver files, export the original Git revision without its history and apply only `base.patch`. Keep the task folder with the grader. In a grading copy, apply `test.patch` and run the node IDs in `test_nodes.txt` with the copy's `src` directory first on PYTHONPATH. Apply `gold.patch` and rerun those nodes and the full suite. Docker verification and the mutation audit are pending.
+
+## Reproduce the Git Time-Machine candidate
+
+The miner reads commits from the pinned Click revision without switching the checkout. For a shallow clone, fetch the release history once:
+
+```sh
+git -C repositories/click fetch --unshallow --no-tags origin refs/tags/8.1.8
+.venv/bin/python -m src.generators.timemachine_engine --limit 100 --index 1
+```
+
+The index selects from non-merge commits with 15–120 added and deleted lines across the commit, changes to both Click source and test files, and at least one newly named module-level test function. The commit subject supplies a draft prompt. In a fresh export of the recorded parent commit, skip the empty base patch, apply the test patch and run the nodes in test_nodes.txt, then apply the gold patch and rerun those nodes and the full suite. Use the export's src directory first on PYTHONPATH. Index 1 reproduces the example that corrects flag defaults in help output. Mining alone does not establish a fail-to-pass result.
+
+## Reproduce the Phase 5 handoff
+
+With Click history and per-test coverage available as above, run:
+
+```sh
+.venv/bin/python scripts/build_phase5_click.py
+```
+
+The script replays each candidate in a clean historical checkout. It selects 20 distinct bundles for which all selected tests fail on the base, pass on the gold solution, and the full suite succeeds. The accepted list and seed or history index are in `reports/phase5/click/collection.json`. The report directory also retains logs for candidates that were skipped. Task verification fields remain unset for Member 1.
+
+For the TypeScript proof, fetch the historical Zod release and install the Jest runner in a separate directory:
+
+```sh
+git clone --depth 80 --branch v3.22.4 https://github.com/colinhacks/zod.git repositories/zod
+npm install --prefix repositories/phase5-js --no-audit --no-fund jest@29.7.0 ts-jest@29.1.2 typescript@4.9.5 @types/jest@29.5.14 @types/node@18 ts-morph@14.0.0
+.venv/bin/python scripts/replay_phase5_zod.py
+```
+
+The proof extracts the TypeScript implementation and Jest test changes from commit `15de22a3ba6144c7d8d2276e8e56174bcdfa7225`. It starts from the parent commit, tests the npm source tree, then runs the full Jest suite. Logs are in `reports/phase5/zod/`. Member 1's verifier needs a TypeScript runner and mutation auditor to sign off on this bundle.

@@ -1,0 +1,116 @@
+--- a/tests/test_utils.py
++++ b/tests/test_utils.py
+@@ -108,8 +108,52 @@
+     assert click.format_filename(b"/x/\xff.txt", shorten=True) == "�.txt"
+ 
+ 
+-
+-
++def test_prompts(runner):
++    @click.command()
++    def test():
++        if click.confirm("Foo"):
++            click.echo("yes!")
++        else:
++            click.echo("no :(")
++
++    result = runner.invoke(test, input="y\n")
++    assert not result.exception
++    assert result.output == "Foo [y/N]: y\nyes!\n"
++
++    result = runner.invoke(test, input="\n")
++    assert not result.exception
++    assert result.output == "Foo [y/N]: \nno :(\n"
++
++    result = runner.invoke(test, input="n\n")
++    assert not result.exception
++    assert result.output == "Foo [y/N]: n\nno :(\n"
++
++    @click.command()
++    def test_no():
++        if click.confirm("Foo", default=True):
++            click.echo("yes!")
++        else:
++            click.echo("no :(")
++
++    result = runner.invoke(test_no, input="y\n")
++    assert not result.exception
++    assert result.output == "Foo [Y/n]: y\nyes!\n"
++
++    result = runner.invoke(test_no, input="\n")
++    assert not result.exception
++    assert result.output == "Foo [Y/n]: \nyes!\n"
++
++    result = runner.invoke(test_no, input="n\n")
++    assert not result.exception
++    assert result.output == "Foo [Y/n]: n\nno :(\n"
++
++
++def test_confirm_repeat(runner):
++    cli = click.Command(
++        "cli", params=[click.Option(["--a/--no-a"], default=None, prompt=True)]
++    )
++    result = runner.invoke(cli, input="\ny\n")
++    assert result.output == "A [y/n]: \nError: invalid input\nA [y/n]: y\n"
+ 
+ 
+ @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+@@ -203,6 +247,58 @@
+     assert type(value) is int  # noqa E721
+ 
+ 
++@pytest.mark.skipif(WIN, reason="Test too complex to make work windows.")
++def test_echo_writing_to_standard_error(capfd, monkeypatch):
++    def emulate_input(text):
++        """Emulate keyboard input."""
++        monkeypatch.setattr(sys, "stdin", StringIO(text))
++
++    click.echo("Echo to standard output")
++    out, err = capfd.readouterr()
++    assert out == "Echo to standard output\n"
++    assert err == ""
++
++    click.echo("Echo to standard error", err=True)
++    out, err = capfd.readouterr()
++    assert out == ""
++    assert err == "Echo to standard error\n"
++
++    emulate_input("asdlkj\n")
++    click.prompt("Prompt to stdin")
++    out, err = capfd.readouterr()
++    assert out == "Prompt to stdin: "
++    assert err == ""
++
++    emulate_input("asdlkj\n")
++    click.prompt("Prompt to stderr", err=True)
++    out, err = capfd.readouterr()
++    assert out == " "
++    assert err == "Prompt to stderr:"
++
++    emulate_input("y\n")
++    click.confirm("Prompt to stdin")
++    out, err = capfd.readouterr()
++    assert out == "Prompt to stdin [y/N]: "
++    assert err == ""
++
++    emulate_input("y\n")
++    click.confirm("Prompt to stderr", err=True)
++    out, err = capfd.readouterr()
++    assert out == " "
++    assert err == "Prompt to stderr [y/N]:"
++
++    monkeypatch.setattr(click.termui, "isatty", lambda x: True)
++    monkeypatch.setattr(click.termui, "getchar", lambda: " ")
++
++    click.pause("Pause to stdout")
++    out, err = capfd.readouterr()
++    assert out == "Pause to stdout\n"
++    assert err == ""
++
++    click.pause("Pause to stderr", err=True)
++    out, err = capfd.readouterr()
++    assert out == ""
++    assert err == "Pause to stderr\n"
+ 
+ 
+ def test_echo_with_capsys(capsys):

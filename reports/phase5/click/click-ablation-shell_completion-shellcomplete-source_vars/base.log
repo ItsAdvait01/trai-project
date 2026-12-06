@@ -1,0 +1,49 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____________________________ test_full_source[bash] ____________________________
+
+runner = <click.testing.CliRunner object at 0x104216c20>, shell = 'bash'
+
+    @pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
+    @pytest.mark.usefixtures("_patch_for_completion")
+    def test_full_source(runner, shell):
+        cli = Group("cli", commands=[Command("a"), Command("b")])
+        result = runner.invoke(cli, env={"_CLI_COMPLETE": f"{shell}_source"})
+>       assert f"_CLI_COMPLETE={shell}_complete" in result.output
+E       AssertionError: assert '_CLI_COMPLETE=bash_complete' in ''
+E        +  where '' = <Result NotImplementedError()>.output
+
+tests/test_shell_completion.py:303: AssertionError
+____________________________ test_full_source[fish] ____________________________
+
+runner = <click.testing.CliRunner object at 0x10454d270>, shell = 'fish'
+
+    @pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
+    @pytest.mark.usefixtures("_patch_for_completion")
+    def test_full_source(runner, shell):
+        cli = Group("cli", commands=[Command("a"), Command("b")])
+        result = runner.invoke(cli, env={"_CLI_COMPLETE": f"{shell}_source"})
+>       assert f"_CLI_COMPLETE={shell}_complete" in result.output
+E       AssertionError: assert '_CLI_COMPLETE=fish_complete' in ''
+E        +  where '' = <Result NotImplementedError()>.output
+
+tests/test_shell_completion.py:303: AssertionError
+____________________________ test_full_source[zsh] _____________________________
+
+runner = <click.testing.CliRunner object at 0x104246470>, shell = 'zsh'
+
+    @pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
+    @pytest.mark.usefixtures("_patch_for_completion")
+    def test_full_source(runner, shell):
+        cli = Group("cli", commands=[Command("a"), Command("b")])
+        result = runner.invoke(cli, env={"_CLI_COMPLETE": f"{shell}_source"})
+>       assert f"_CLI_COMPLETE={shell}_complete" in result.output
+E       AssertionError: assert '_CLI_COMPLETE=zsh_complete' in ''
+E        +  where '' = <Result NotImplementedError()>.output
+
+tests/test_shell_completion.py:303: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_shell_completion.py::test_full_source[bash] - AssertionErro...
+FAILED tests/test_shell_completion.py::test_full_source[fish] - AssertionErro...
+FAILED tests/test_shell_completion.py::test_full_source[zsh] - AssertionError...
+3 failed in 0.12s

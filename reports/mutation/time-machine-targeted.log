@@ -1,0 +1,418 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____________________________ test_flag_default_map _____________________________
+
+runner = <click.testing.CliRunner object at 0xffffa7c7a450>
+
+    def test_flag_default_map(runner):
+        """test flag with default map"""
+    
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--name/--no-name", is_flag=True, show_default=True, help="name flag")
+        def foo(name):
+            click.echo(name)
+    
+        result = runner.invoke(cli, ["foo"])
+        assert "False" in result.output
+    
+        result = runner.invoke(cli, ["foo", "--help"])
+        assert "default: no-name" in result.output
+    
+        result = runner.invoke(cli, ["foo"], default_map={"foo": {"name": True}})
+        assert "True" in result.output
+    
+        result = runner.invoke(cli, ["foo", "--help"], default_map={"foo": {"name": True}})
+>       assert "default: name" in result.output
+E       AssertionError: assert 'default: name' in 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  name flag  [default: no-name]\n  --help              Show this message and exit.\n'
+E        +  where 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  name flag  [default: no-name]\n  --help              Show this message and exit.\n' = <Result okay>.output
+
+tests/test_defaults.py:86: AssertionError
+_______________ test_flag_default_map_overrides_true_with_false ________________
+
+runner = <click.testing.CliRunner object at 0xffffa68d9410>
+
+    def test_flag_default_map_overrides_true_with_false(runner):
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--name/--no-name", default=True, show_default=True)
+        def foo(name):
+            click.echo(name)
+    
+        configured = {"foo": {"name": False}}
+        result = runner.invoke(cli, ["foo", "--help"])
+        assert result.exit_code == 0
+        assert "default: name" in result.output
+        result = runner.invoke(cli, ["foo", "--help"], default_map=configured)
+        assert result.exit_code == 0
+>       assert "default: no-name" in result.output
+E       AssertionError: assert 'default: no-name' in 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  [default: name]\n  --help              Show this message and exit.\n'
+E        +  where 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  [default: name]\n  --help              Show this message and exit.\n' = <Result okay>.output
+
+tests/test_defaults.py:105: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_defaults.py::test_flag_default_map - AssertionError: assert...
+FAILED tests/test_defaults.py::test_flag_default_map_overrides_true_with_false
+2 failed in 0.03s
+
+..                                                                       [100%]
+2 passed in 0.02s
+
+........................................................................ [ 11%]
+...................................x.................................... [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 46%]
+........................................................................ [ 58%]
+...........................................................sssssssssssss [ 70%]
+ssssssss................................................................ [ 81%]
+........................................................................ [ 93%]
+.......................................                                  [100%]
+593 passed, 21 skipped, 1 xfailed in 0.74s
+
+Mutant: self.default
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____________________________ test_flag_default_map _____________________________
+
+runner = <click.testing.CliRunner object at 0xffff8b258ad0>
+
+    def test_flag_default_map(runner):
+        """test flag with default map"""
+    
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--name/--no-name", is_flag=True, show_default=True, help="name flag")
+        def foo(name):
+            click.echo(name)
+    
+        result = runner.invoke(cli, ["foo"])
+        assert "False" in result.output
+    
+        result = runner.invoke(cli, ["foo", "--help"])
+        assert "default: no-name" in result.output
+    
+        result = runner.invoke(cli, ["foo"], default_map={"foo": {"name": True}})
+        assert "True" in result.output
+    
+        result = runner.invoke(cli, ["foo", "--help"], default_map={"foo": {"name": True}})
+>       assert "default: name" in result.output
+E       AssertionError: assert 'default: name' in 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  name flag  [default: no-name]\n  --help              Show this message and exit.\n'
+E        +  where 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  name flag  [default: no-name]\n  --help              Show this message and exit.\n' = <Result okay>.output
+
+tests/test_defaults.py:86: AssertionError
+_______________ test_flag_default_map_overrides_true_with_false ________________
+
+runner = <click.testing.CliRunner object at 0xffff8b259f50>
+
+    def test_flag_default_map_overrides_true_with_false(runner):
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--name/--no-name", default=True, show_default=True)
+        def foo(name):
+            click.echo(name)
+    
+        configured = {"foo": {"name": False}}
+        result = runner.invoke(cli, ["foo", "--help"])
+        assert result.exit_code == 0
+        assert "default: name" in result.output
+        result = runner.invoke(cli, ["foo", "--help"], default_map=configured)
+        assert result.exit_code == 0
+>       assert "default: no-name" in result.output
+E       AssertionError: assert 'default: no-name' in 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  [default: name]\n  --help              Show this message and exit.\n'
+E        +  where 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  [default: name]\n  --help              Show this message and exit.\n' = <Result okay>.output
+
+tests/test_defaults.py:105: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_defaults.py::test_flag_default_map - AssertionError: assert...
+FAILED tests/test_defaults.py::test_flag_default_map_overrides_true_with_false
+2 failed in 0.03s
+
+Mutant: not default_value
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____________________________ test_flag_default_map _____________________________
+
+runner = <click.testing.CliRunner object at 0xffffadc0a450>
+
+    def test_flag_default_map(runner):
+        """test flag with default map"""
+    
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--name/--no-name", is_flag=True, show_default=True, help="name flag")
+        def foo(name):
+            click.echo(name)
+    
+        result = runner.invoke(cli, ["foo"])
+        assert "False" in result.output
+    
+        result = runner.invoke(cli, ["foo", "--help"])
+>       assert "default: no-name" in result.output
+E       AssertionError: assert 'default: no-name' in 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  name flag  [default: name]\n  --help              Show this message and exit.\n'
+E        +  where 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  name flag  [default: name]\n  --help              Show this message and exit.\n' = <Result okay>.output
+
+tests/test_defaults.py:80: AssertionError
+_______________ test_flag_default_map_overrides_true_with_false ________________
+
+runner = <click.testing.CliRunner object at 0xffffac86a8d0>
+
+    def test_flag_default_map_overrides_true_with_false(runner):
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--name/--no-name", default=True, show_default=True)
+        def foo(name):
+            click.echo(name)
+    
+        configured = {"foo": {"name": False}}
+        result = runner.invoke(cli, ["foo", "--help"])
+        assert result.exit_code == 0
+>       assert "default: name" in result.output
+E       AssertionError: assert 'default: name' in 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  [default: no-name]\n  --help              Show this message and exit.\n'
+E        +  where 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  [default: no-name]\n  --help              Show this message and exit.\n' = <Result okay>.output
+
+tests/test_defaults.py:102: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_defaults.py::test_flag_default_map - AssertionError: assert...
+FAILED tests/test_defaults.py::test_flag_default_map_overrides_true_with_false
+2 failed in 0.02s
+
+Mutant: True
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____________________________ test_flag_default_map _____________________________
+
+runner = <click.testing.CliRunner object at 0xffffa773a450>
+
+    def test_flag_default_map(runner):
+        """test flag with default map"""
+    
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--name/--no-name", is_flag=True, show_default=True, help="name flag")
+        def foo(name):
+            click.echo(name)
+    
+        result = runner.invoke(cli, ["foo"])
+        assert "False" in result.output
+    
+        result = runner.invoke(cli, ["foo", "--help"])
+>       assert "default: no-name" in result.output
+E       AssertionError: assert 'default: no-name' in 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  name flag  [default: name]\n  --help              Show this message and exit.\n'
+E        +  where 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  name flag  [default: name]\n  --help              Show this message and exit.\n' = <Result okay>.output
+
+tests/test_defaults.py:80: AssertionError
+_______________ test_flag_default_map_overrides_true_with_false ________________
+
+runner = <click.testing.CliRunner object at 0xffffa65e1dd0>
+
+    def test_flag_default_map_overrides_true_with_false(runner):
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--name/--no-name", default=True, show_default=True)
+        def foo(name):
+            click.echo(name)
+    
+        configured = {"foo": {"name": False}}
+        result = runner.invoke(cli, ["foo", "--help"])
+        assert result.exit_code == 0
+        assert "default: name" in result.output
+        result = runner.invoke(cli, ["foo", "--help"], default_map=configured)
+        assert result.exit_code == 0
+>       assert "default: no-name" in result.output
+E       AssertionError: assert 'default: no-name' in 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  [default: name]\n  --help              Show this message and exit.\n'
+E        +  where 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  [default: name]\n  --help              Show this message and exit.\n' = <Result okay>.output
+
+tests/test_defaults.py:105: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_defaults.py::test_flag_default_map - AssertionError: assert...
+FAILED tests/test_defaults.py::test_flag_default_map_overrides_true_with_false
+2 failed in 0.02s
+
+Mutant: False
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____________________________ test_flag_default_map _____________________________
+
+runner = <click.testing.CliRunner object at 0xffff8197a450>
+
+    def test_flag_default_map(runner):
+        """test flag with default map"""
+    
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--name/--no-name", is_flag=True, show_default=True, help="name flag")
+        def foo(name):
+            click.echo(name)
+    
+        result = runner.invoke(cli, ["foo"])
+        assert "False" in result.output
+    
+        result = runner.invoke(cli, ["foo", "--help"])
+        assert "default: no-name" in result.output
+    
+        result = runner.invoke(cli, ["foo"], default_map={"foo": {"name": True}})
+        assert "True" in result.output
+    
+        result = runner.invoke(cli, ["foo", "--help"], default_map={"foo": {"name": True}})
+>       assert "default: name" in result.output
+E       AssertionError: assert 'default: name' in 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  name flag  [default: no-name]\n  --help              Show this message and exit.\n'
+E        +  where 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  name flag  [default: no-name]\n  --help              Show this message and exit.\n' = <Result okay>.output
+
+tests/test_defaults.py:86: AssertionError
+_______________ test_flag_default_map_overrides_true_with_false ________________
+
+runner = <click.testing.CliRunner object at 0xffff805df590>
+
+    def test_flag_default_map_overrides_true_with_false(runner):
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--name/--no-name", default=True, show_default=True)
+        def foo(name):
+            click.echo(name)
+    
+        configured = {"foo": {"name": False}}
+        result = runner.invoke(cli, ["foo", "--help"])
+        assert result.exit_code == 0
+>       assert "default: name" in result.output
+E       AssertionError: assert 'default: name' in 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  [default: no-name]\n  --help              Show this message and exit.\n'
+E        +  where 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  [default: no-name]\n  --help              Show this message and exit.\n' = <Result okay>.output
+
+tests/test_defaults.py:102: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_defaults.py::test_flag_default_map - AssertionError: assert...
+FAILED tests/test_defaults.py::test_flag_default_map_overrides_true_with_false
+2 failed in 0.02s
+
+Mutant: default_value and self.default
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+____________________________ test_flag_default_map _____________________________
+
+runner = <click.testing.CliRunner object at 0xffffa8a2a450>
+
+    def test_flag_default_map(runner):
+        """test flag with default map"""
+    
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--name/--no-name", is_flag=True, show_default=True, help="name flag")
+        def foo(name):
+            click.echo(name)
+    
+        result = runner.invoke(cli, ["foo"])
+        assert "False" in result.output
+    
+        result = runner.invoke(cli, ["foo", "--help"])
+        assert "default: no-name" in result.output
+    
+        result = runner.invoke(cli, ["foo"], default_map={"foo": {"name": True}})
+        assert "True" in result.output
+    
+        result = runner.invoke(cli, ["foo", "--help"], default_map={"foo": {"name": True}})
+>       assert "default: name" in result.output
+E       AssertionError: assert 'default: name' in 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  name flag  [default: no-name]\n  --help              Show this message and exit.\n'
+E        +  where 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  name flag  [default: no-name]\n  --help              Show this message and exit.\n' = <Result okay>.output
+
+tests/test_defaults.py:86: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_defaults.py::test_flag_default_map - AssertionError: assert...
+1 failed, 1 passed in 0.02s
+
+Mutant: default_value or self.default
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_flag_default_map_overrides_true_with_false ________________
+
+runner = <click.testing.CliRunner object at 0xffffb0422c10>
+
+    def test_flag_default_map_overrides_true_with_false(runner):
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--name/--no-name", default=True, show_default=True)
+        def foo(name):
+            click.echo(name)
+    
+        configured = {"foo": {"name": False}}
+        result = runner.invoke(cli, ["foo", "--help"])
+        assert result.exit_code == 0
+        assert "default: name" in result.output
+        result = runner.invoke(cli, ["foo", "--help"], default_map=configured)
+        assert result.exit_code == 0
+>       assert "default: no-name" in result.output
+E       AssertionError: assert 'default: no-name' in 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  [default: name]\n  --help              Show this message and exit.\n'
+E        +  where 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  [default: name]\n  --help              Show this message and exit.\n' = <Result okay>.output
+
+tests/test_defaults.py:105: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_defaults.py::test_flag_default_map_overrides_true_with_false
+1 failed, 1 passed in 0.02s
+
+Mutant: default_value if default_value else self.default
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_flag_default_map_overrides_true_with_false ________________
+
+runner = <click.testing.CliRunner object at 0xffffb6502c10>
+
+    def test_flag_default_map_overrides_true_with_false(runner):
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--name/--no-name", default=True, show_default=True)
+        def foo(name):
+            click.echo(name)
+    
+        configured = {"foo": {"name": False}}
+        result = runner.invoke(cli, ["foo", "--help"])
+        assert result.exit_code == 0
+        assert "default: name" in result.output
+        result = runner.invoke(cli, ["foo", "--help"], default_map=configured)
+        assert result.exit_code == 0
+>       assert "default: no-name" in result.output
+E       AssertionError: assert 'default: no-name' in 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  [default: name]\n  --help              Show this message and exit.\n'
+E        +  where 'Usage: cli foo [OPTIONS]\n\nOptions:\n  --name / --no-name  [default: name]\n  --help              Show this message and exit.\n' = <Result okay>.output
+
+tests/test_defaults.py:105: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_defaults.py::test_flag_default_map_overrides_true_with_false
+1 failed, 1 passed in 0.02s
+
+Targeted mutants caught: 7/7

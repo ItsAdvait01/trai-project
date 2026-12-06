@@ -1,0 +1,693 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+____________________________ test_command[Command] _____________________________
+
+obj = <Command hello>
+expect = {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(*HELLO_COMMAND, id="Command"),
+            pytest.param(*HELLO_GROUP, id="Group"),
+            pytest.param(
+                click.Group(
+                    "base",
+                    [click.Command("test", params=[NAME_ARGUMENT[0]]), HELLO_GROUP[0]],
+                ),
+                {
+                    "name": "base",
+                    "params": [HELP_OPTION[1]],
+                    "help": None,
+                    "epilog": None,
+                    "short_help": None,
+                    "hidden": False,
+                    "deprecated": False,
+                    "commands": {
+                        "cli": HELLO_GROUP[1],
+                        "test": {
+                            "name": "test",
+                            "params": [NAME_ARGUMENT[1], HELP_OPTION[1]],
+                            "help": None,
+                            "epilog": None,
+                            "short_help": None,
+                            "hidden": False,
+                            "deprecated": False,
+                        },
+                    },
+                    "chain": False,
+                },
+                id="Nested Group",
+            ),
+        ],
+    )
+    def test_command(obj, expect):
+        ctx = click.Context(obj)
+>       out = obj.to_info_dict(ctx)
+
+tests/test_info_dict.py:254: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:1242: in to_info_dict
+    params=[param.to_info_dict() for param in self.get_params(ctx)],
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:1242: in <listcomp>
+    params=[param.to_info_dict() for param in self.get_params(ctx)],
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:2623: in to_info_dict
+    info_dict = super().to_info_dict()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Option number>
+
+    def to_info_dict(self) -> t.Dict[str, t.Any]:
+        """Gather information that could be useful for a tool generating
+        user-facing documentation.
+    
+        Use :meth:`click.Context.to_info_dict` to traverse the entire
+        CLI structure.
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:2190: NotImplementedError
+_____________________________ test_command[Group] ______________________________
+
+obj = <Group cli>
+expect = {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}, 'deprecated': False, 'epilog': None, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(*HELLO_COMMAND, id="Command"),
+            pytest.param(*HELLO_GROUP, id="Group"),
+            pytest.param(
+                click.Group(
+                    "base",
+                    [click.Command("test", params=[NAME_ARGUMENT[0]]), HELLO_GROUP[0]],
+                ),
+                {
+                    "name": "base",
+                    "params": [HELP_OPTION[1]],
+                    "help": None,
+                    "epilog": None,
+                    "short_help": None,
+                    "hidden": False,
+                    "deprecated": False,
+                    "commands": {
+                        "cli": HELLO_GROUP[1],
+                        "test": {
+                            "name": "test",
+                            "params": [NAME_ARGUMENT[1], HELP_OPTION[1]],
+                            "help": None,
+                            "epilog": None,
+                            "short_help": None,
+                            "hidden": False,
+                            "deprecated": False,
+                        },
+                    },
+                    "chain": False,
+                },
+                id="Nested Group",
+            ),
+        ],
+    )
+    def test_command(obj, expect):
+        ctx = click.Context(obj)
+>       out = obj.to_info_dict(ctx)
+
+tests/test_info_dict.py:254: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:1549: in to_info_dict
+    info_dict = super().to_info_dict(ctx)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:1242: in to_info_dict
+    params=[param.to_info_dict() for param in self.get_params(ctx)],
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:1242: in <listcomp>
+    params=[param.to_info_dict() for param in self.get_params(ctx)],
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:2623: in to_info_dict
+    info_dict = super().to_info_dict()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <HelpOption help>
+
+    def to_info_dict(self) -> t.Dict[str, t.Any]:
+        """Gather information that could be useful for a tool generating
+        user-facing documentation.
+    
+        Use :meth:`click.Context.to_info_dict` to traverse the entire
+        CLI structure.
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:2190: NotImplementedError
+__________________________ test_command[Nested Group] __________________________
+
+obj = <Group base>
+expect = {'chain': False, 'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'hel...: {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}, 'deprecated': False, 'epilog': None, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(*HELLO_COMMAND, id="Command"),
+            pytest.param(*HELLO_GROUP, id="Group"),
+            pytest.param(
+                click.Group(
+                    "base",
+                    [click.Command("test", params=[NAME_ARGUMENT[0]]), HELLO_GROUP[0]],
+                ),
+                {
+                    "name": "base",
+                    "params": [HELP_OPTION[1]],
+                    "help": None,
+                    "epilog": None,
+                    "short_help": None,
+                    "hidden": False,
+                    "deprecated": False,
+                    "commands": {
+                        "cli": HELLO_GROUP[1],
+                        "test": {
+                            "name": "test",
+                            "params": [NAME_ARGUMENT[1], HELP_OPTION[1]],
+                            "help": None,
+                            "epilog": None,
+                            "short_help": None,
+                            "hidden": False,
+                            "deprecated": False,
+                        },
+                    },
+                    "chain": False,
+                },
+                id="Nested Group",
+            ),
+        ],
+    )
+    def test_command(obj, expect):
+        ctx = click.Context(obj)
+>       out = obj.to_info_dict(ctx)
+
+tests/test_info_dict.py:254: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:1549: in to_info_dict
+    info_dict = super().to_info_dict(ctx)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:1242: in to_info_dict
+    params=[param.to_info_dict() for param in self.get_params(ctx)],
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:1242: in <listcomp>
+    params=[param.to_info_dict() for param in self.get_params(ctx)],
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:2623: in to_info_dict
+    info_dict = super().to_info_dict()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <HelpOption help>
+
+    def to_info_dict(self) -> t.Dict[str, t.Any]:
+        """Gather information that could be useful for a tool generating
+        user-facing documentation.
+    
+        Use :meth:`click.Context.to_info_dict` to traverse the entire
+        CLI structure.
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:2190: NotImplementedError
+_________________________________ test_context _________________________________
+
+    def test_context():
+        ctx = click.Context(HELLO_COMMAND[0])
+>       out = ctx.to_info_dict()
+
+tests/test_info_dict.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:454: in to_info_dict
+    "command": self.command.to_info_dict(self),
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:1242: in to_info_dict
+    params=[param.to_info_dict() for param in self.get_params(ctx)],
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:1242: in <listcomp>
+    params=[param.to_info_dict() for param in self.get_params(ctx)],
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:2623: in to_info_dict
+    info_dict = super().to_info_dict()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Option number>
+
+    def to_info_dict(self) -> t.Dict[str, t.Any]:
+        """Gather information that could be useful for a tool generating
+        user-facing documentation.
+    
+        Use :meth:`click.Context.to_info_dict` to traverse the entire
+        CLI structure.
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:2190: NotImplementedError
+___________________________ test_parameter[Argument] ___________________________
+
+obj = <Argument name>
+expect = {'default': None, 'envvar': None, 'multiple': False, 'name': 'name', ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(
+                click.types.FuncParamType(range),
+                {"param_type": "Func", "name": "range", "func": range},
+                id="Func ParamType",
+            ),
+            pytest.param(
+                click.UNPROCESSED,
+                {"param_type": "Unprocessed", "name": "text"},
+                id="UNPROCESSED ParamType",
+            ),
+            pytest.param(*STRING_PARAM_TYPE, id="STRING ParamType"),
+            pytest.param(
+                click.Choice(["a", "b"]),
+                {
+                    "param_type": "Choice",
+                    "name": "choice",
+                    "choices": ["a", "b"],
+                    "case_sensitive": True,
+                },
+                id="Choice ParamType",
+            ),
+            pytest.param(
+                click.DateTime(["%Y-%m-%d"]),
+                {"param_type": "DateTime", "name": "datetime", "formats": ["%Y-%m-%d"]},
+                id="DateTime ParamType",
+            ),
+            pytest.param(*INT_PARAM_TYPE, id="INT ParamType"),
+            pytest.param(
+                click.IntRange(0, 10, clamp=True),
+                {
+                    "param_type": "IntRange",
+                    "name": "integer range",
+                    "min": 0,
+                    "max": 10,
+                    "min_open": False,
+                    "max_open": False,
+                    "clamp": True,
+                },
+                id="IntRange ParamType",
+            ),
+            pytest.param(
+                click.FLOAT, {"param_type": "Float", "name": "float"}, id="FLOAT ParamType"
+            ),
+            pytest.param(
+                click.FloatRange(-0.5, 0.5),
+                {
+                    "param_type": "FloatRange",
+                    "name": "float range",
+                    "min": -0.5,
+                    "max": 0.5,
+                    "min_open": False,
+                    "max_open": False,
+                    "clamp": False,
+                },
+                id="FloatRange ParamType",
+            ),
+            pytest.param(*BOOL_PARAM_TYPE, id="Bool ParamType"),
+            pytest.param(
+                click.UUID, {"param_type": "UUID", "name": "uuid"}, id="UUID ParamType"
+            ),
+            pytest.param(
+                click.File(),
+                {"param_type": "File", "name": "filename", "mode": "r", "encoding": None},
+                id="File ParamType",
+            ),
+            pytest.param(
+                click.Path(),
+                {
+                    "param_type": "Path",
+                    "name": "path",
+                    "exists": False,
+                    "file_okay": True,
+                    "dir_okay": True,
+                    "writable": False,
+                    "readable": True,
+                    "allow_dash": False,
+                },
+                id="Path ParamType",
+            ),
+            pytest.param(
+                click.Tuple((click.STRING, click.INT)),
+                {
+                    "param_type": "Tuple",
+                    "name": "<text integer>",
+                    "types": [STRING_PARAM_TYPE[1], INT_PARAM_TYPE[1]],
+                },
+                id="Tuple ParamType",
+            ),
+            pytest.param(*NUMBER_OPTION, id="Option"),
+            pytest.param(
+                click.Option(["--cache/--no-cache", "-c/-u"]),
+                {
+                    "name": "cache",
+                    "param_type_name": "option",
+                    "opts": ["--cache", "-c"],
+                    "secondary_opts": ["--no-cache", "-u"],
+                    "type": BOOL_PARAM_TYPE[1],
+                    "required": False,
+                    "nargs": 1,
+                    "multiple": False,
+                    "default": False,
+                    "envvar": None,
+                    "help": None,
+                    "prompt": None,
+                    "is_flag": True,
+                    "flag_value": True,
+                    "count": False,
+                    "hidden": False,
+                },
+                id="Flag Option",
+            ),
+            pytest.param(*NAME_ARGUMENT, id="Argument"),
+        ],
+    )
+    def test_parameter(obj, expect):
+>       out = obj.to_info_dict()
+
+tests/test_info_dict.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Argument name>
+
+    def to_info_dict(self) -> t.Dict[str, t.Any]:
+        """Gather information that could be useful for a tool generating
+        user-facing documentation.
+    
+        Use :meth:`click.Context.to_info_dict` to traverse the entire
+        CLI structure.
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:2190: NotImplementedError
+_________________________ test_parameter[Flag Option] __________________________
+
+obj = <Option cache>
+expect = {'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(
+                click.types.FuncParamType(range),
+                {"param_type": "Func", "name": "range", "func": range},
+                id="Func ParamType",
+            ),
+            pytest.param(
+                click.UNPROCESSED,
+                {"param_type": "Unprocessed", "name": "text"},
+                id="UNPROCESSED ParamType",
+            ),
+            pytest.param(*STRING_PARAM_TYPE, id="STRING ParamType"),
+            pytest.param(
+                click.Choice(["a", "b"]),
+                {
+                    "param_type": "Choice",
+                    "name": "choice",
+                    "choices": ["a", "b"],
+                    "case_sensitive": True,
+                },
+                id="Choice ParamType",
+            ),
+            pytest.param(
+                click.DateTime(["%Y-%m-%d"]),
+                {"param_type": "DateTime", "name": "datetime", "formats": ["%Y-%m-%d"]},
+                id="DateTime ParamType",
+            ),
+            pytest.param(*INT_PARAM_TYPE, id="INT ParamType"),
+            pytest.param(
+                click.IntRange(0, 10, clamp=True),
+                {
+                    "param_type": "IntRange",
+                    "name": "integer range",
+                    "min": 0,
+                    "max": 10,
+                    "min_open": False,
+                    "max_open": False,
+                    "clamp": True,
+                },
+                id="IntRange ParamType",
+            ),
+            pytest.param(
+                click.FLOAT, {"param_type": "Float", "name": "float"}, id="FLOAT ParamType"
+            ),
+            pytest.param(
+                click.FloatRange(-0.5, 0.5),
+                {
+                    "param_type": "FloatRange",
+                    "name": "float range",
+                    "min": -0.5,
+                    "max": 0.5,
+                    "min_open": False,
+                    "max_open": False,
+                    "clamp": False,
+                },
+                id="FloatRange ParamType",
+            ),
+            pytest.param(*BOOL_PARAM_TYPE, id="Bool ParamType"),
+            pytest.param(
+                click.UUID, {"param_type": "UUID", "name": "uuid"}, id="UUID ParamType"
+            ),
+            pytest.param(
+                click.File(),
+                {"param_type": "File", "name": "filename", "mode": "r", "encoding": None},
+                id="File ParamType",
+            ),
+            pytest.param(
+                click.Path(),
+                {
+                    "param_type": "Path",
+                    "name": "path",
+                    "exists": False,
+                    "file_okay": True,
+                    "dir_okay": True,
+                    "writable": False,
+                    "readable": True,
+                    "allow_dash": False,
+                },
+                id="Path ParamType",
+            ),
+            pytest.param(
+                click.Tuple((click.STRING, click.INT)),
+                {
+                    "param_type": "Tuple",
+                    "name": "<text integer>",
+                    "types": [STRING_PARAM_TYPE[1], INT_PARAM_TYPE[1]],
+                },
+                id="Tuple ParamType",
+            ),
+            pytest.param(*NUMBER_OPTION, id="Option"),
+            pytest.param(
+                click.Option(["--cache/--no-cache", "-c/-u"]),
+                {
+                    "name": "cache",
+                    "param_type_name": "option",
+                    "opts": ["--cache", "-c"],
+                    "secondary_opts": ["--no-cache", "-u"],
+                    "type": BOOL_PARAM_TYPE[1],
+                    "required": False,
+                    "nargs": 1,
+                    "multiple": False,
+                    "default": False,
+                    "envvar": None,
+                    "help": None,
+                    "prompt": None,
+                    "is_flag": True,
+                    "flag_value": True,
+                    "count": False,
+                    "hidden": False,
+                },
+                id="Flag Option",
+            ),
+            pytest.param(*NAME_ARGUMENT, id="Argument"),
+        ],
+    )
+    def test_parameter(obj, expect):
+>       out = obj.to_info_dict()
+
+tests/test_info_dict.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:2623: in to_info_dict
+    info_dict = super().to_info_dict()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Option cache>
+
+    def to_info_dict(self) -> t.Dict[str, t.Any]:
+        """Gather information that could be useful for a tool generating
+        user-facing documentation.
+    
+        Use :meth:`click.Context.to_info_dict` to traverse the entire
+        CLI structure.
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:2190: NotImplementedError
+____________________________ test_parameter[Option] ____________________________
+
+obj = <Option number>
+expect = {'count': False, 'default': 1, 'envvar': None, 'flag_value': False, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(
+                click.types.FuncParamType(range),
+                {"param_type": "Func", "name": "range", "func": range},
+                id="Func ParamType",
+            ),
+            pytest.param(
+                click.UNPROCESSED,
+                {"param_type": "Unprocessed", "name": "text"},
+                id="UNPROCESSED ParamType",
+            ),
+            pytest.param(*STRING_PARAM_TYPE, id="STRING ParamType"),
+            pytest.param(
+                click.Choice(["a", "b"]),
+                {
+                    "param_type": "Choice",
+                    "name": "choice",
+                    "choices": ["a", "b"],
+                    "case_sensitive": True,
+                },
+                id="Choice ParamType",
+            ),
+            pytest.param(
+                click.DateTime(["%Y-%m-%d"]),
+                {"param_type": "DateTime", "name": "datetime", "formats": ["%Y-%m-%d"]},
+                id="DateTime ParamType",
+            ),
+            pytest.param(*INT_PARAM_TYPE, id="INT ParamType"),
+            pytest.param(
+                click.IntRange(0, 10, clamp=True),
+                {
+                    "param_type": "IntRange",
+                    "name": "integer range",
+                    "min": 0,
+                    "max": 10,
+                    "min_open": False,
+                    "max_open": False,
+                    "clamp": True,
+                },
+                id="IntRange ParamType",
+            ),
+            pytest.param(
+                click.FLOAT, {"param_type": "Float", "name": "float"}, id="FLOAT ParamType"
+            ),
+            pytest.param(
+                click.FloatRange(-0.5, 0.5),
+                {
+                    "param_type": "FloatRange",
+                    "name": "float range",
+                    "min": -0.5,
+                    "max": 0.5,
+                    "min_open": False,
+                    "max_open": False,
+                    "clamp": False,
+                },
+                id="FloatRange ParamType",
+            ),
+            pytest.param(*BOOL_PARAM_TYPE, id="Bool ParamType"),
+            pytest.param(
+                click.UUID, {"param_type": "UUID", "name": "uuid"}, id="UUID ParamType"
+            ),
+            pytest.param(
+                click.File(),
+                {"param_type": "File", "name": "filename", "mode": "r", "encoding": None},
+                id="File ParamType",
+            ),
+            pytest.param(
+                click.Path(),
+                {
+                    "param_type": "Path",
+                    "name": "path",
+                    "exists": False,
+                    "file_okay": True,
+                    "dir_okay": True,
+                    "writable": False,
+                    "readable": True,
+                    "allow_dash": False,
+                },
+                id="Path ParamType",
+            ),
+            pytest.param(
+                click.Tuple((click.STRING, click.INT)),
+                {
+                    "param_type": "Tuple",
+                    "name": "<text integer>",
+                    "types": [STRING_PARAM_TYPE[1], INT_PARAM_TYPE[1]],
+                },
+                id="Tuple ParamType",
+            ),
+            pytest.param(*NUMBER_OPTION, id="Option"),
+            pytest.param(
+                click.Option(["--cache/--no-cache", "-c/-u"]),
+                {
+                    "name": "cache",
+                    "param_type_name": "option",
+                    "opts": ["--cache", "-c"],
+                    "secondary_opts": ["--no-cache", "-u"],
+                    "type": BOOL_PARAM_TYPE[1],
+                    "required": False,
+                    "nargs": 1,
+                    "multiple": False,
+                    "default": False,
+                    "envvar": None,
+                    "help": None,
+                    "prompt": None,
+                    "is_flag": True,
+                    "flag_value": True,
+                    "count": False,
+                    "hidden": False,
+                },
+                id="Flag Option",
+            ),
+            pytest.param(*NAME_ARGUMENT, id="Argument"),
+        ],
+    )
+    def test_parameter(obj, expect):
+>       out = obj.to_info_dict()
+
+tests/test_info_dict.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:2623: in to_info_dict
+    info_dict = super().to_info_dict()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Option number>
+
+    def to_info_dict(self) -> t.Dict[str, t.Any]:
+        """Gather information that could be useful for a tool generating
+        user-facing documentation.
+    
+        Use :meth:`click.Context.to_info_dict` to traverse the entire
+        CLI structure.
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmp9ksjaji3/checkout/src/click/core.py:2190: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_info_dict.py::test_command[Command] - NotImplementedError
+FAILED tests/test_info_dict.py::test_command[Group] - NotImplementedError
+FAILED tests/test_info_dict.py::test_command[Nested Group] - NotImplementedError
+FAILED tests/test_info_dict.py::test_context - NotImplementedError
+FAILED tests/test_info_dict.py::test_parameter[Argument] - NotImplementedError
+FAILED tests/test_info_dict.py::test_parameter[Flag Option] - NotImplementedE...
+FAILED tests/test_info_dict.py::test_parameter[Option] - NotImplementedError
+7 failed in 0.46s

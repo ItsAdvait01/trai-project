@@ -1,0 +1,46 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_abort_exceptions_with_disabled_standalone_mode[EOFError] _________
+
+runner = <click.testing.CliRunner object at 0x102980490>
+exc = <class 'EOFError'>
+
+    @pytest.mark.parametrize("exc", (EOFError, KeyboardInterrupt))
+    def test_abort_exceptions_with_disabled_standalone_mode(runner, exc):
+        @click.command()
+        def cli():
+            raise exc("catch me!")
+    
+        rv = runner.invoke(cli, standalone_mode=False)
+        assert rv.exit_code == 1
+>       assert isinstance(rv.exception.__cause__, exc)
+E       AssertionError: assert False
+E        +  where False = isinstance(None, <class 'EOFError'>)
+E        +    where None = Abort().__cause__
+E        +      where Abort() = <Result Abort()>.exception
+
+tests/test_commands.py:410: AssertionError
+____ test_abort_exceptions_with_disabled_standalone_mode[KeyboardInterrupt] ____
+
+runner = <click.testing.CliRunner object at 0x102583910>
+exc = <class 'KeyboardInterrupt'>
+
+    @pytest.mark.parametrize("exc", (EOFError, KeyboardInterrupt))
+    def test_abort_exceptions_with_disabled_standalone_mode(runner, exc):
+        @click.command()
+        def cli():
+            raise exc("catch me!")
+    
+        rv = runner.invoke(cli, standalone_mode=False)
+        assert rv.exit_code == 1
+>       assert isinstance(rv.exception.__cause__, exc)
+E       AssertionError: assert False
+E        +  where False = isinstance(None, <class 'KeyboardInterrupt'>)
+E        +    where None = Abort().__cause__
+E        +      where Abort() = <Result Abort()>.exception
+
+tests/test_commands.py:410: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_commands.py::test_abort_exceptions_with_disabled_standalone_mode[EOFError]
+FAILED tests/test_commands.py::test_abort_exceptions_with_disabled_standalone_mode[KeyboardInterrupt]
+2 failed in 0.07s

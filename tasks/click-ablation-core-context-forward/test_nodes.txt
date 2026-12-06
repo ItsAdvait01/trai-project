@@ -1,0 +1,2 @@
+tests/test_commands.py::test_forwarded_params_consistency
+tests/test_commands.py::test_other_command_forward

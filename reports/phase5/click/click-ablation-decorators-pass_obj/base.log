@@ -1,0 +1,65 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____________________________ test_subcommand_help _____________________________
+
+runner = <click.testing.CliRunner object at 0x102d0ebf0>
+
+    def test_subcommand_help(runner):
+        @click.group()
+        @click.argument("name")
+        @click.argument("val")
+        @click.option("--opt")
+        @click.pass_context
+        def cli(ctx, name, val, opt):
+            ctx.obj = dict(name=name, val=val)
+    
+        @cli.command()
+        @click.pass_obj
+>       def cmd(obj):
+
+tests/test_arguments.py:356: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_subcommand_help.<locals>.cmd at 0x102c312d0>
+
+    def pass_obj(f: "t.Callable[te.Concatenate[t.Any, P], R]") -> "t.Callable[P, R]":
+        """Similar to :func:`pass_context`, but only pass the object on the
+        context onwards (:attr:`Context.obj`).  This is useful if that object
+        represents the state of a nested system.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpkvbzmuuc/checkout/src/click/decorators.py:43: NotImplementedError
+________________________________ test_pass_obj _________________________________
+
+runner = <click.testing.CliRunner object at 0x102bcc6d0>
+
+    def test_pass_obj(runner):
+        @click.group()
+        @click.pass_context
+        def cli(ctx):
+            ctx.obj = "test"
+    
+        @cli.command()
+        @click.pass_obj
+>       def test(obj):
+
+tests/test_context.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_pass_obj.<locals>.test at 0x102cdac20>
+
+    def pass_obj(f: "t.Callable[te.Concatenate[t.Any, P], R]") -> "t.Callable[P, R]":
+        """Similar to :func:`pass_context`, but only pass the object on the
+        context onwards (:attr:`Context.obj`).  This is useful if that object
+        represents the state of a nested system.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpkvbzmuuc/checkout/src/click/decorators.py:43: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_arguments.py::test_subcommand_help - NotImplementedError
+FAILED tests/test_context.py::test_pass_obj - NotImplementedError
+2 failed in 0.13s

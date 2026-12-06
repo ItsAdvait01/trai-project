@@ -1,0 +1,7 @@
+tests/test_info_dict.py::test_command[Command]
+tests/test_info_dict.py::test_command[Group]
+tests/test_info_dict.py::test_command[Nested Group]
+tests/test_info_dict.py::test_context
+tests/test_info_dict.py::test_parameter[Argument]
+tests/test_info_dict.py::test_parameter[Flag Option]
+tests/test_info_dict.py::test_parameter[Option]

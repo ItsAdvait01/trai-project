@@ -1,0 +1,154 @@
+FF.FFF                                                                   [100%]
+=================================== FAILURES ===================================
+________________________________ test_file_args ________________________________
+
+runner = <click.testing.CliRunner object at 0x107257760>
+
+    def test_file_args(runner):
+        @click.command()
+        @click.argument("input", type=click.File("rb"))
+        @click.argument("output", type=click.File("wb"))
+        def inout(input, output):
+            while True:
+                chunk = input.read(1024)
+                if not chunk:
+                    break
+                output.write(chunk)
+    
+        with runner.isolated_filesystem():
+            result = runner.invoke(inout, ["-", "hello.txt"], input="Hey!")
+            assert result.output == ""
+>           assert result.exit_code == 0
+E           assert 1 == 0
+E            +  where 1 = <Result NotImplementedError()>.exit_code
+
+tests/test_arguments.py:118: AssertionError
+______________________________ test_file_atomics _______________________________
+
+runner = <click.testing.CliRunner object at 0x1072c76d0>
+
+    def test_file_atomics(runner):
+        @click.command()
+        @click.argument("output", type=click.File("wb", atomic=True))
+        def inout(output):
+            output.write(b"Foo bar baz\n")
+            output.flush()
+            with open(output.name, "rb") as f:
+                old_content = f.read()
+                assert old_content == b"OLD\n"
+    
+        with runner.isolated_filesystem():
+            with open("foo.txt", "wb") as f:
+                f.write(b"OLD\n")
+>           result = runner.invoke(inout, ["foo.txt"], input="Hey!", catch_exceptions=False)
+
+tests/test_arguments.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpj0w7fgv3/checkout/src/click/testing.py:412: in invoke
+    return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpj0w7fgv3/checkout/src/click/core.py:1082: in main
+    rv = self.invoke(ctx)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpj0w7fgv3/checkout/src/click/core.py:1443: in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpj0w7fgv3/checkout/src/click/core.py:788: in invoke
+    return __callback(*args, **kwargs)
+tests/test_arguments.py:142: in inout
+    output.write(b"Foo bar baz\n")
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpj0w7fgv3/checkout/src/click/utils.py:141: in __getattr__
+    return getattr(self.open(), name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <unopened file 'foo.txt' wb>
+
+    def open(self) -> t.IO[t.Any]:
+        """Opens the file if it's not yet open.  This call might fail with
+        a :exc:`FileError`.  Not handling this error will produce an error
+        that Click shows.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpj0w7fgv3/checkout/src/click/utils.py:153: NotImplementedError
+_______________________________ test_file_option _______________________________
+
+runner = <click.testing.CliRunner object at 0x106a2d1b0>
+
+    def test_file_option(runner):
+        @click.command()
+        @click.option("--file", type=click.File("w"))
+        def input(file):
+            file.write("Hello World!\n")
+    
+        @click.command()
+        @click.option("--file", type=click.File("r"))
+        def output(file):
+            click.echo(file.read())
+    
+        with runner.isolated_filesystem():
+            result_in = runner.invoke(input, ["--file=example.txt"])
+            result_out = runner.invoke(output, ["--file=example.txt"])
+    
+>       assert not result_in.exception
+E       assert not NotImplementedError()
+E        +  where NotImplementedError() = <Result NotImplementedError()>.exception
+
+tests/test_basic.py:272: AssertionError
+________________ test_file_prompt_default_format[file_kwargs2] _________________
+
+runner = <click.testing.CliRunner object at 0x107020490>
+file_kwargs = {'lazy': True}
+
+    @pytest.mark.parametrize(
+        "file_kwargs", [{"mode": "rt"}, {"mode": "rb"}, {"lazy": True}]
+    )
+    def test_file_prompt_default_format(runner, file_kwargs):
+        @click.command()
+        @click.option("-f", default=__file__, prompt="file", type=click.File(**file_kwargs))
+        def cli(f):
+            click.echo(f.name)
+    
+        result = runner.invoke(cli)
+>       assert result.output == f"file [{__file__}]: \n{__file__}\n"
+E       AssertionError: assert 'file [/priva...ermui.py]: \n' == 'file [/priva...t_termui.py\n'
+E         
+E         Skipping 97 identical leading characters in diff, use -v to show
+E           rmui.py]: 
+E         - /private/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpj0w7fgv3/checkout/tests/test_termui.py
+
+tests/test_termui.py:234: AssertionError
+______________________________ test_iter_lazyfile ______________________________
+
+tmpdir = local('/private/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/pytest-of-satyawanambre/pytest-20/test_iter_lazyfile0')
+
+    def test_iter_lazyfile(tmpdir):
+        expected = list(map(str, range(10)))
+        p = tmpdir.mkdir("testdir").join("testfile")
+        p.write("\n".join(expected))
+        with p.open() as f:
+            with click.utils.LazyFile(f.name) as lf:
+>               for e_line, a_line in zip(expected, lf):
+
+tests/test_utils.py:439: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpj0w7fgv3/checkout/src/click/utils.py:179: in __iter__
+    self.open()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <unopened file '/private/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/pytest-of-satyawanambre/pytest-20/test_iter_lazyfile0/testdir/testfile' r>
+
+    def open(self) -> t.IO[t.Any]:
+        """Opens the file if it's not yet open.  This call might fail with
+        a :exc:`FileError`.  Not handling this error will produce an error
+        that Click shows.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpj0w7fgv3/checkout/src/click/utils.py:153: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_arguments.py::test_file_args - assert 1 == 0
+FAILED tests/test_arguments.py::test_file_atomics - NotImplementedError
+FAILED tests/test_basic.py::test_file_option - assert not NotImplementedError()
+FAILED tests/test_termui.py::test_file_prompt_default_format[file_kwargs2] - ...
+FAILED tests/test_utils.py::test_iter_lazyfile - NotImplementedError
+5 failed, 1 passed in 0.33s

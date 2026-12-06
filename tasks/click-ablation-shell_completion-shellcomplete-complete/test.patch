@@ -1,0 +1,42 @@
+--- a/tests/test_shell_completion.py
++++ b/tests/test_shell_completion.py
+@@ -303,8 +303,37 @@
+     assert f"_CLI_COMPLETE={shell}_complete" in result.output
+ 
+ 
+-
+-
++@pytest.mark.parametrize(
++    ("shell", "env", "expect"),
++    [
++        ("bash", {"COMP_WORDS": "", "COMP_CWORD": "0"}, "plain,a\nplain,b\n"),
++        ("bash", {"COMP_WORDS": "a b", "COMP_CWORD": "1"}, "plain,b\n"),
++        ("zsh", {"COMP_WORDS": "", "COMP_CWORD": "0"}, "plain\na\n_\nplain\nb\nbee\n"),
++        ("zsh", {"COMP_WORDS": "a b", "COMP_CWORD": "1"}, "plain\nb\nbee\n"),
++        ("fish", {"COMP_WORDS": "", "COMP_CWORD": ""}, "plain,a\nplain,b\tbee\n"),
++        ("fish", {"COMP_WORDS": "a b", "COMP_CWORD": "b"}, "plain,b\tbee\n"),
++    ],
++)
++@pytest.mark.usefixtures("_patch_for_completion")
++def test_full_complete(runner, shell, env, expect):
++    cli = Group("cli", commands=[Command("a"), Command("b", help="bee")])
++    env["_CLI_COMPLETE"] = f"{shell}_complete"
++    result = runner.invoke(cli, env=env)
++    assert result.output == expect
++
++
++@pytest.mark.usefixtures("_patch_for_completion")
++def test_context_settings(runner):
++    def complete(ctx, param, incomplete):
++        return ctx.obj["choices"]
++
++    cli = Command("cli", params=[Argument("x", shell_complete=complete)])
++    result = runner.invoke(
++        cli,
++        obj={"choices": ["a", "b"]},
++        env={"COMP_WORDS": "", "COMP_CWORD": "0", "_CLI_COMPLETE": "bash_complete"},
++    )
++    assert result.output == "plain,a\nplain,b\n"
+ 
+ 
+ @pytest.mark.parametrize(("value", "expect"), [(False, ["Au", "al"]), (True, ["al"])])

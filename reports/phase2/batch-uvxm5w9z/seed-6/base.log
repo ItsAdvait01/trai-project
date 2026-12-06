@@ -1,0 +1,70 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________________________ test_make_pass_meta_decorator _________________________
+
+runner = <click.testing.CliRunner object at 0x10257a0e0>
+
+    def test_make_pass_meta_decorator(runner):
+        @click.group()
+        @click.pass_context
+        def cli(ctx):
+            ctx.meta["value"] = "good"
+    
+        @cli.command()
+>       @pass_meta_key("value")
+
+tests/test_context.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'value'
+
+    def pass_meta_key(
+        key: str, *, doc_description: t.Optional[str] = None
+    ) -> "t.Callable[[t.Callable[te.Concatenate[t.Any, P], R]], t.Callable[P, R]]":
+        """Create a decorator that passes a key from
+        :attr:`click.Context.meta` as the first argument to the decorated
+        function.
+    
+        :param key: Key in ``Context.meta`` to pass.
+        :param doc_description: Description of the object being passed,
+            inserted into the decorator's docstring. Defaults to "the 'key'
+            key from Context.meta".
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpomym_ev0/checkout/src/click/decorators.py:113: NotImplementedError
+______________________ test_make_pass_meta_decorator_doc _______________________
+
+    def test_make_pass_meta_decorator_doc():
+>       pass_value = pass_meta_key("value")
+
+tests/test_context.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'value'
+
+    def pass_meta_key(
+        key: str, *, doc_description: t.Optional[str] = None
+    ) -> "t.Callable[[t.Callable[te.Concatenate[t.Any, P], R]], t.Callable[P, R]]":
+        """Create a decorator that passes a key from
+        :attr:`click.Context.meta` as the first argument to the decorated
+        function.
+    
+        :param key: Key in ``Context.meta`` to pass.
+        :param doc_description: Description of the object being passed,
+            inserted into the decorator's docstring. Defaults to "the 'key'
+            key from Context.meta".
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpomym_ev0/checkout/src/click/decorators.py:113: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_context.py::test_make_pass_meta_decorator - NotImplementedE...
+FAILED tests/test_context.py::test_make_pass_meta_decorator_doc - NotImplemen...
+2 failed in 0.05s

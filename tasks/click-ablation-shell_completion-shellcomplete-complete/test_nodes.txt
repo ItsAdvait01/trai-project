@@ -1,0 +1,7 @@
+tests/test_shell_completion.py::test_context_settings
+tests/test_shell_completion.py::test_full_complete[bash-env0-plain,a\nplain,b\n]
+tests/test_shell_completion.py::test_full_complete[bash-env1-plain,b\n]
+tests/test_shell_completion.py::test_full_complete[fish-env4-plain,a\nplain,b\tbee\n]
+tests/test_shell_completion.py::test_full_complete[fish-env5-plain,b\tbee\n]
+tests/test_shell_completion.py::test_full_complete[zsh-env2-plain\na\n_\nplain\nb\nbee\n]
+tests/test_shell_completion.py::test_full_complete[zsh-env3-plain\nb\nbee\n]

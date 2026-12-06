@@ -1,0 +1,2 @@
+tests/test_arguments.py::test_subcommand_help
+tests/test_context.py::test_pass_obj

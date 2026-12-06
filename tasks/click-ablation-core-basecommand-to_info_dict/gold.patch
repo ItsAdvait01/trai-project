@@ -1,0 +1,11 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -896,7 +896,7 @@
+ 
+         .. versionadded:: 8.0
+         """
+-        raise NotImplementedError
++        return {"name": self.name}
+ 
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"

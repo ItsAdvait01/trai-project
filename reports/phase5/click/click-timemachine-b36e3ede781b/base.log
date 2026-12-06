@@ -1,0 +1,153 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________________ test_multiple_flag_default __________________________
+
+runner = <click.testing.CliRunner object at 0x104412230>
+
+    def test_multiple_flag_default(runner):
+        """Default default for flags when multiple=True should be empty tuple."""
+    
+        @click.command
+        # flag due to secondary token
+        @click.option("-y/-n", multiple=True)
+        # flag due to is_flag
+        @click.option("-f", is_flag=True, multiple=True)
+        # flag due to flag_value
+        @click.option("-v", "v", flag_value=1, multiple=True)
+        @click.option("-q", "v", flag_value=-1, multiple=True)
+>       def cli(y, f, v):
+
+tests/test_defaults.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpezxtk502/checkout/src/click/decorators.py:378: in decorator
+    _param_memo(f, OptionClass(param_decls, **option_attrs))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Option v>, param_decls = ('-q', 'v'), show_default = None
+prompt = False, confirmation_prompt = False, prompt_required = True
+hide_input = False, is_flag = True, flag_value = -1, multiple = True
+count = False, allow_from_autoenv = True, type = None, help = None
+hidden = False, show_choices = True, show_envvar = False, attrs = {}
+default_is_missing = True, prompt_text = None
+
+    def __init__(
+        self,
+        param_decls: t.Optional[t.Sequence[str]] = None,
+        show_default: t.Union[bool, str, None] = None,
+        prompt: t.Union[bool, str] = False,
+        confirmation_prompt: t.Union[bool, str] = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: t.Optional[bool] = None,
+        flag_value: t.Optional[t.Any] = None,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: t.Optional[t.Union[types.ParamType, t.Any]] = None,
+        help: t.Optional[str] = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        **attrs: t.Any,
+    ) -> None:
+        if help:
+            help = inspect.cleandoc(help)
+    
+        default_is_missing = "default" not in attrs
+        super().__init__(param_decls, type=type, multiple=multiple, **attrs)
+    
+        if prompt is True:
+            if self.name is None:
+                raise TypeError("'name' is required with 'prompt=True'.")
+    
+            prompt_text: t.Optional[str] = self.name.replace("_", " ").capitalize()
+        elif prompt is False:
+            prompt_text = None
+        else:
+            prompt_text = prompt
+    
+        self.prompt = prompt_text
+        self.confirmation_prompt = confirmation_prompt
+        self.prompt_required = prompt_required
+        self.hide_input = hide_input
+        self.hidden = hidden
+    
+        # If prompt is enabled but not required, then the option can be
+        # used as a flag to indicate using prompt or flag_value.
+        self._flag_needs_value = self.prompt is not None and not self.prompt_required
+    
+        if is_flag is None:
+            if flag_value is not None:
+                # Implicitly a flag because flag_value was set.
+                is_flag = True
+            elif self._flag_needs_value:
+                # Not a flag, but when used as a flag it shows a prompt.
+                is_flag = False
+            else:
+                # Implicitly a flag because flag options were given.
+                is_flag = bool(self.secondary_opts)
+        elif is_flag is False and not self._flag_needs_value:
+            # Not a flag, and prompt is not enabled, can be used as a
+            # flag if flag_value is set.
+            self._flag_needs_value = flag_value is not None
+    
+        if is_flag and default_is_missing and not self.required:
+            self.default: t.Union[t.Any, t.Callable[[], t.Any]] = False
+    
+        if flag_value is None:
+            flag_value = not self.default
+    
+        self.type: types.ParamType
+        if is_flag and type is None:
+            # Re-guess the type from the flag value instead of the
+            # default.
+            self.type = types.convert_type(None, flag_value)
+    
+        self.is_flag: bool = is_flag
+        self.is_bool_flag: bool = is_flag and isinstance(self.type, types.BoolParamType)
+        self.flag_value: t.Any = flag_value
+    
+        # Counting
+        self.count = count
+        if count:
+            if type is None:
+                self.type = types.IntRange(min=0)
+            if default_is_missing:
+                self.default = 0
+    
+        self.allow_from_autoenv = allow_from_autoenv
+        self.help = help
+        self.show_default = show_default
+        self.show_choices = show_choices
+        self.show_envvar = show_envvar
+    
+        if __debug__:
+            if self.nargs == -1:
+                raise TypeError("nargs=-1 is not supported for options.")
+    
+            if self.prompt and self.is_flag and not self.is_bool_flag:
+                raise TypeError("'prompt' is not valid for non-boolean flag.")
+    
+            if not self.is_bool_flag and self.secondary_opts:
+                raise TypeError("Secondary flag is not valid for non-boolean flag.")
+    
+            if self.is_bool_flag and self.hide_input and self.prompt is not None:
+                raise TypeError(
+                    "'prompt' with 'hide_input' is not valid for boolean flag."
+                )
+    
+            if self.count:
+                if self.multiple:
+                    raise TypeError("'count' is not valid with 'multiple'.")
+    
+                if self.is_flag:
+                    raise TypeError("'count' is not valid with 'is_flag'.")
+    
+            if self.multiple and self.is_flag:
+>               raise TypeError("'multiple' is not valid with 'is_flag', use 'count'.")
+E               TypeError: 'multiple' is not valid with 'is_flag', use 'count'.
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpezxtk502/checkout/src/click/core.py:2626: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_defaults.py::test_multiple_flag_default - TypeError: 'multi...
+1 failed in 0.09s

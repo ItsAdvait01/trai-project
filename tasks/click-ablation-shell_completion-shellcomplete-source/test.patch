@@ -1,0 +1,15 @@
+--- a/tests/test_shell_completion.py
++++ b/tests/test_shell_completion.py
+@@ -295,6 +295,12 @@
+     )
+ 
+ 
++@pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
++@pytest.mark.usefixtures("_patch_for_completion")
++def test_full_source(runner, shell):
++    cli = Group("cli", commands=[Command("a"), Command("b")])
++    result = runner.invoke(cli, env={"_CLI_COMPLETE": f"{shell}_source"})
++    assert f"_CLI_COMPLETE={shell}_complete" in result.output
+ 
+ 
+ @pytest.mark.parametrize(

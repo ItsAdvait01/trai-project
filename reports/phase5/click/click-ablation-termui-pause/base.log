@@ -1,0 +1,95 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____________________ test_with_color_but_pause_not_blocking ____________________
+
+    def test_with_color_but_pause_not_blocking():
+        @click.command()
+        def cli():
+            click.pause()
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, color=True)
+>       assert not result.exception
+E       assert not NotImplementedError()
+E        +  where NotImplementedError() = <Result NotImplementedError()>.exception
+
+tests/test_testing.py:230: AssertionError
+_____________________ test_echo_writing_to_standard_error ______________________
+
+capfd = <_pytest.capture.CaptureFixture object at 0x103ef2e90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x103ef3160>
+
+    @pytest.mark.skipif(WIN, reason="Test too complex to make work windows.")
+    def test_echo_writing_to_standard_error(capfd, monkeypatch):
+        def emulate_input(text):
+            """Emulate keyboard input."""
+            monkeypatch.setattr(sys, "stdin", StringIO(text))
+    
+        click.echo("Echo to standard output")
+        out, err = capfd.readouterr()
+        assert out == "Echo to standard output\n"
+        assert err == ""
+    
+        click.echo("Echo to standard error", err=True)
+        out, err = capfd.readouterr()
+        assert out == ""
+        assert err == "Echo to standard error\n"
+    
+        emulate_input("asdlkj\n")
+        click.prompt("Prompt to stdin")
+        out, err = capfd.readouterr()
+        assert out == "Prompt to stdin: "
+        assert err == ""
+    
+        emulate_input("asdlkj\n")
+        click.prompt("Prompt to stderr", err=True)
+        out, err = capfd.readouterr()
+        assert out == " "
+        assert err == "Prompt to stderr:"
+    
+        emulate_input("y\n")
+        click.confirm("Prompt to stdin")
+        out, err = capfd.readouterr()
+        assert out == "Prompt to stdin [y/N]: "
+        assert err == ""
+    
+        emulate_input("y\n")
+        click.confirm("Prompt to stderr", err=True)
+        out, err = capfd.readouterr()
+        assert out == " "
+        assert err == "Prompt to stderr [y/N]:"
+    
+        monkeypatch.setattr(click.termui, "isatty", lambda x: True)
+        monkeypatch.setattr(click.termui, "getchar", lambda: " ")
+    
+>       click.pause("Pause to stdout")
+
+tests/test_utils.py:293: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+info = 'Pause to stdout', err = False
+
+    def pause(info: t.Optional[str] = None, err: bool = False) -> None:
+        """This command stops execution and waits for the user to press any
+        key to continue.  This is similar to the Windows batch "pause"
+        command.  If the program is not run through a terminal, this command
+        will instead do nothing.
+    
+        .. versionadded:: 2.0
+    
+        .. versionadded:: 4.0
+           Added the `err` parameter.
+    
+        :param info: The message to print before pausing. Defaults to
+            ``"Press any key to continue..."``.
+        :param err: if set to message goes to ``stderr`` instead of
+                    ``stdout``, the same as with echo.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpckg7jton/checkout/src/click/termui.py:769: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_testing.py::test_with_color_but_pause_not_blocking - assert...
+FAILED tests/test_utils.py::test_echo_writing_to_standard_error - NotImplemen...
+2 failed in 0.14s

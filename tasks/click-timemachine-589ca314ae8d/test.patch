@@ -1,0 +1,56 @@
+diff --git a/tests/test_commands.py b/tests/test_commands.py
+index 3a0d4b9c671c6b64a58327688e40ed5ce395aea1..d72a1825ed97c4dfc7de41f071967f19fb1e890a 100644
+--- a/tests/test_commands.py
++++ b/tests/test_commands.py
+@@ -95,20 +95,6 @@ def test_auto_shorthelp(runner):
+     )
+ 
+ 
+-def test_help_truncation(runner):
+-    @click.command()
+-    def cli():
+-        """This is a command with truncated help.
+-        \f
+-
+-        This text should be truncated.
+-        """
+-
+-    result = runner.invoke(cli, ["--help"])
+-    assert result.exit_code == 0
+-    assert "This is a command with truncated help." in result.output
+-
+-
+ def test_no_args_is_help(runner):
+     @click.command(no_args_is_help=True)
+     def cli():
+diff --git a/tests/test_formatting.py b/tests/test_formatting.py
+index 1cbf32becb3004ed068ff5f637f51dfb0efed87c..fe7e7bad1f7e0b2e414f76a2f7486ae37d7098b5 100644
+--- a/tests/test_formatting.py
++++ b/tests/test_formatting.py
+@@ -296,6 +296,26 @@ def test_truncating_docstring(runner):
+     ]
+ 
+ 
++def test_truncating_docstring_no_help(runner):
++    @click.command()
++    @click.pass_context
++    def cli(ctx):
++        """
++        \f
++
++        This text should be truncated.
++        """
++
++    result = runner.invoke(cli, ["--help"], terminal_width=60)
++    assert not result.exception
++    assert result.output.splitlines() == [
++        "Usage: cli [OPTIONS]",
++        "",
++        "Options:",
++        "  --help  Show this message and exit.",
++    ]
++
++
+ def test_removing_multiline_marker(runner):
+     @click.group()
+     def cli():

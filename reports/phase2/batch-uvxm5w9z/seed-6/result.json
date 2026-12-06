@@ -1,0 +1,20 @@
+{
+  "seed": 6,
+  "bundle": "click-ablation-decorators-pass_meta_key",
+  "commit": "934813e4d421071a1b3db3973c02fe2721359a6e",
+  "test_nodes": [
+    "tests/test_context.py::test_make_pass_meta_decorator",
+    "tests/test_context.py::test_make_pass_meta_decorator_doc"
+  ],
+  "held_out": true,
+  "base_only_changed": "src/click/decorators.py",
+  "gold_restored_original": true,
+  "repeat_identical": true,
+  "sha256": {
+    "base.patch": "6d728a04e39ba6d25f94cfb41f04de91915de6b9abf47951f5778bb8b53bf291",
+    "gold.patch": "5aea83b4d4cce2f7ae2e2a5c101631401fa684d91868d3792ee77049cf68bb52",
+    "task.json": "9b555b5b06eb7607e599fbe9d6a342cc30e5a3012909dc6beb3c796485f8254c",
+    "test.patch": "2f3e1ea98d33ece4c4ab651c24ee49f762dd686e16b3e33d74d3507e02d8c751",
+    "test_nodes.txt": "1abbd4f4204695032949cbdeefb43f84b7a377dbcd7c8315a4d422b2523ce42c"
+  }
+}

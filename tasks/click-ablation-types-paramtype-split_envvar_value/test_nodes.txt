@@ -1,0 +1,7 @@
+tests/test_arguments.py::test_nargs_envvar[-1-a b c-expect4]
+tests/test_arguments.py::test_nargs_envvar[2-a b c-Takes 2 values but 3 were given.]
+tests/test_arguments.py::test_nargs_envvar[2-a b-expect2]
+tests/test_arguments.py::test_nargs_envvar[2-a-Takes 2 values but 1 was given.]
+tests/test_arguments.py::test_nargs_envvar_only_if_values_empty
+tests/test_options.py::test_multiple_envvar
+tests/test_options.py::test_nargs_envvar

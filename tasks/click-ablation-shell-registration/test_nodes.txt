@@ -1,0 +1,3 @@
+tests/test_shell_completion.py::test_add_completion_class
+tests/test_shell_completion.py::test_add_completion_class_decorator
+tests/test_shell_completion.py::test_add_completion_class_with_name

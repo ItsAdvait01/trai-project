@@ -1,0 +1,58 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______________________ test_forwarded_params_consistency _______________________
+
+runner = <click.testing.CliRunner object at 0x1060942b0>
+
+    def test_forwarded_params_consistency(runner):
+        cli = click.Group()
+    
+        @cli.command()
+        @click.option("-a")
+        @click.pass_context
+        def first(ctx, **kwargs):
+            click.echo(f"{ctx.params}")
+    
+        @cli.command()
+        @click.option("-a")
+        @click.option("-b")
+        @click.pass_context
+        def second(ctx, **kwargs):
+            click.echo(f"{ctx.params}")
+            ctx.forward(first)
+    
+        result = runner.invoke(cli, ["second", "-a", "foo", "-b", "bar"])
+>       assert not result.exception
+E       assert not NotImplementedError()
+E        +  where NotImplementedError() = <Result NotImplementedError()>.exception
+
+tests/test_commands.py:62: AssertionError
+__________________________ test_other_command_forward __________________________
+
+runner = <click.testing.CliRunner object at 0x106587c40>
+
+    def test_other_command_forward(runner):
+        cli = click.Group()
+    
+        @cli.command()
+        @click.option("--count", default=1)
+        def test(count):
+            click.echo(f"Count: {count:d}")
+    
+        @cli.command()
+        @click.option("--count", default=1)
+        @click.pass_context
+        def dist(ctx, count):
+            ctx.forward(test)
+            ctx.invoke(test, count=42)
+    
+        result = runner.invoke(cli, ["dist"])
+>       assert not result.exception
+E       assert not NotImplementedError()
+E        +  where NotImplementedError() = <Result NotImplementedError()>.exception
+
+tests/test_commands.py:40: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_commands.py::test_forwarded_params_consistency - assert not...
+FAILED tests/test_commands.py::test_other_command_forward - assert not NotImp...
+2 failed in 0.05s

@@ -1,0 +1,117 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____________________________ test_confirm_repeat ______________________________
+
+runner = <click.testing.CliRunner object at 0x105a0c1f0>
+
+    def test_confirm_repeat(runner):
+        cli = click.Command(
+            "cli", params=[click.Option(["--a/--no-a"], default=None, prompt=True)]
+        )
+        result = runner.invoke(cli, input="\ny\n")
+>       assert result.output == "A [y/n]: \nError: invalid input\nA [y/n]: y\n"
+E       AssertionError: assert '' == 'A [y/n]: \nE...nA [y/n]: y\n'
+E         
+E         - A [y/n]: 
+E         - Error: invalid input
+E         - A [y/n]: y
+
+tests/test_utils.py:156: AssertionError
+_____________________ test_echo_writing_to_standard_error ______________________
+
+capfd = <_pytest.capture.CaptureFixture object at 0x105a68880>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x105a68730>
+
+    @pytest.mark.skipif(WIN, reason="Test too complex to make work windows.")
+    def test_echo_writing_to_standard_error(capfd, monkeypatch):
+        def emulate_input(text):
+            """Emulate keyboard input."""
+            monkeypatch.setattr(sys, "stdin", StringIO(text))
+    
+        click.echo("Echo to standard output")
+        out, err = capfd.readouterr()
+        assert out == "Echo to standard output\n"
+        assert err == ""
+    
+        click.echo("Echo to standard error", err=True)
+        out, err = capfd.readouterr()
+        assert out == ""
+        assert err == "Echo to standard error\n"
+    
+        emulate_input("asdlkj\n")
+        click.prompt("Prompt to stdin")
+        out, err = capfd.readouterr()
+        assert out == "Prompt to stdin: "
+        assert err == ""
+    
+        emulate_input("asdlkj\n")
+        click.prompt("Prompt to stderr", err=True)
+        out, err = capfd.readouterr()
+        assert out == " "
+        assert err == "Prompt to stderr:"
+    
+        emulate_input("y\n")
+>       click.confirm("Prompt to stdin")
+
+tests/test_utils.py:279: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'Prompt to stdin', default = False, abort = False, prompt_suffix = ': '
+show_default = True, err = False
+
+    def confirm(
+        text: str,
+        default: t.Optional[bool] = False,
+        abort: bool = False,
+        prompt_suffix: str = ": ",
+        show_default: bool = True,
+        err: bool = False,
+    ) -> bool:
+        """Prompts for confirmation (yes/no question).
+    
+        If the user aborts the input by sending a interrupt signal this
+        function will catch it and raise a :exc:`Abort` exception.
+    
+        :param text: the question to ask.
+        :param default: The default value to use when no input is given. If
+            ``None``, repeat until input is given.
+        :param abort: if this is set to `True` a negative answer aborts the
+                      exception by raising :exc:`Abort`.
+        :param prompt_suffix: a suffix that should be added to the prompt.
+        :param show_default: shows or hides the default value in the prompt.
+        :param err: if set to true the file defaults to ``stderr`` instead of
+                    ``stdout``, the same as with echo.
+    
+        .. versionchanged:: 8.0
+            Repeat until input is given if ``default`` is ``None``.
+    
+        .. versionadded:: 4.0
+            Added the ``err`` parameter.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmphcjah9bg/checkout/src/click/termui.py:219: NotImplementedError
+_________________________________ test_prompts _________________________________
+
+runner = <click.testing.CliRunner object at 0x104400d00>
+
+    def test_prompts(runner):
+        @click.command()
+        def test():
+            if click.confirm("Foo"):
+                click.echo("yes!")
+            else:
+                click.echo("no :(")
+    
+        result = runner.invoke(test, input="y\n")
+>       assert not result.exception
+E       assert not NotImplementedError()
+E        +  where NotImplementedError() = <Result NotImplementedError()>.exception
+
+tests/test_utils.py:120: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_utils.py::test_confirm_repeat - AssertionError: assert '' =...
+FAILED tests/test_utils.py::test_echo_writing_to_standard_error - NotImplemen...
+FAILED tests/test_utils.py::test_prompts - assert not NotImplementedError()
+3 failed in 0.12s

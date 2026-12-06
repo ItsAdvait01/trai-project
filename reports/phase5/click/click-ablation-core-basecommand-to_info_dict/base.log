@@ -1,0 +1,251 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+____________________________ test_command[Command] _____________________________
+
+obj = <Command hello>
+expect = {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(*HELLO_COMMAND, id="Command"),
+            pytest.param(*HELLO_GROUP, id="Group"),
+            pytest.param(
+                click.Group(
+                    "base",
+                    [click.Command("test", params=[NAME_ARGUMENT[0]]), HELLO_GROUP[0]],
+                ),
+                {
+                    "name": "base",
+                    "params": [HELP_OPTION[1]],
+                    "help": None,
+                    "epilog": None,
+                    "short_help": None,
+                    "hidden": False,
+                    "deprecated": False,
+                    "commands": {
+                        "cli": HELLO_GROUP[1],
+                        "test": {
+                            "name": "test",
+                            "params": [NAME_ARGUMENT[1], HELP_OPTION[1]],
+                            "help": None,
+                            "epilog": None,
+                            "short_help": None,
+                            "hidden": False,
+                            "deprecated": False,
+                        },
+                    },
+                    "chain": False,
+                },
+                id="Nested Group",
+            ),
+        ],
+    )
+    def test_command(obj, expect):
+        ctx = click.Context(obj)
+>       out = obj.to_info_dict(ctx)
+
+tests/test_info_dict.py:254: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmptzknk1mx/checkout/src/click/core.py:1240: in to_info_dict
+    info_dict = super().to_info_dict(ctx)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command hello>, ctx = <click.core.Context object at 0x1047ad180>
+
+    def to_info_dict(self, ctx: Context) -> t.Dict[str, t.Any]:
+        """Gather information that could be useful for a tool generating
+        user-facing documentation. This traverses the entire structure
+        below this command.
+    
+        Use :meth:`click.Context.to_info_dict` to traverse the entire
+        CLI structure.
+    
+        :param ctx: A :class:`Context` representing this command.
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmptzknk1mx/checkout/src/click/core.py:899: NotImplementedError
+_____________________________ test_command[Group] ______________________________
+
+obj = <Group cli>
+expect = {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}, 'deprecated': False, 'epilog': None, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(*HELLO_COMMAND, id="Command"),
+            pytest.param(*HELLO_GROUP, id="Group"),
+            pytest.param(
+                click.Group(
+                    "base",
+                    [click.Command("test", params=[NAME_ARGUMENT[0]]), HELLO_GROUP[0]],
+                ),
+                {
+                    "name": "base",
+                    "params": [HELP_OPTION[1]],
+                    "help": None,
+                    "epilog": None,
+                    "short_help": None,
+                    "hidden": False,
+                    "deprecated": False,
+                    "commands": {
+                        "cli": HELLO_GROUP[1],
+                        "test": {
+                            "name": "test",
+                            "params": [NAME_ARGUMENT[1], HELP_OPTION[1]],
+                            "help": None,
+                            "epilog": None,
+                            "short_help": None,
+                            "hidden": False,
+                            "deprecated": False,
+                        },
+                    },
+                    "chain": False,
+                },
+                id="Nested Group",
+            ),
+        ],
+    )
+    def test_command(obj, expect):
+        ctx = click.Context(obj)
+>       out = obj.to_info_dict(ctx)
+
+tests/test_info_dict.py:254: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmptzknk1mx/checkout/src/click/core.py:1549: in to_info_dict
+    info_dict = super().to_info_dict(ctx)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmptzknk1mx/checkout/src/click/core.py:1240: in to_info_dict
+    info_dict = super().to_info_dict(ctx)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x104758880>
+
+    def to_info_dict(self, ctx: Context) -> t.Dict[str, t.Any]:
+        """Gather information that could be useful for a tool generating
+        user-facing documentation. This traverses the entire structure
+        below this command.
+    
+        Use :meth:`click.Context.to_info_dict` to traverse the entire
+        CLI structure.
+    
+        :param ctx: A :class:`Context` representing this command.
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmptzknk1mx/checkout/src/click/core.py:899: NotImplementedError
+__________________________ test_command[Nested Group] __________________________
+
+obj = <Group base>
+expect = {'chain': False, 'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'hel...: {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}, 'deprecated': False, 'epilog': None, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(*HELLO_COMMAND, id="Command"),
+            pytest.param(*HELLO_GROUP, id="Group"),
+            pytest.param(
+                click.Group(
+                    "base",
+                    [click.Command("test", params=[NAME_ARGUMENT[0]]), HELLO_GROUP[0]],
+                ),
+                {
+                    "name": "base",
+                    "params": [HELP_OPTION[1]],
+                    "help": None,
+                    "epilog": None,
+                    "short_help": None,
+                    "hidden": False,
+                    "deprecated": False,
+                    "commands": {
+                        "cli": HELLO_GROUP[1],
+                        "test": {
+                            "name": "test",
+                            "params": [NAME_ARGUMENT[1], HELP_OPTION[1]],
+                            "help": None,
+                            "epilog": None,
+                            "short_help": None,
+                            "hidden": False,
+                            "deprecated": False,
+                        },
+                    },
+                    "chain": False,
+                },
+                id="Nested Group",
+            ),
+        ],
+    )
+    def test_command(obj, expect):
+        ctx = click.Context(obj)
+>       out = obj.to_info_dict(ctx)
+
+tests/test_info_dict.py:254: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmptzknk1mx/checkout/src/click/core.py:1549: in to_info_dict
+    info_dict = super().to_info_dict(ctx)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmptzknk1mx/checkout/src/click/core.py:1240: in to_info_dict
+    info_dict = super().to_info_dict(ctx)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group base>, ctx = <click.core.Context object at 0x1047a89a0>
+
+    def to_info_dict(self, ctx: Context) -> t.Dict[str, t.Any]:
+        """Gather information that could be useful for a tool generating
+        user-facing documentation. This traverses the entire structure
+        below this command.
+    
+        Use :meth:`click.Context.to_info_dict` to traverse the entire
+        CLI structure.
+    
+        :param ctx: A :class:`Context` representing this command.
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmptzknk1mx/checkout/src/click/core.py:899: NotImplementedError
+_________________________________ test_context _________________________________
+
+    def test_context():
+        ctx = click.Context(HELLO_COMMAND[0])
+>       out = ctx.to_info_dict()
+
+tests/test_info_dict.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmptzknk1mx/checkout/src/click/core.py:454: in to_info_dict
+    "command": self.command.to_info_dict(self),
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmptzknk1mx/checkout/src/click/core.py:1240: in to_info_dict
+    info_dict = super().to_info_dict(ctx)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command hello>, ctx = <click.core.Context object at 0x1047d1c60>
+
+    def to_info_dict(self, ctx: Context) -> t.Dict[str, t.Any]:
+        """Gather information that could be useful for a tool generating
+        user-facing documentation. This traverses the entire structure
+        below this command.
+    
+        Use :meth:`click.Context.to_info_dict` to traverse the entire
+        CLI structure.
+    
+        :param ctx: A :class:`Context` representing this command.
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmptzknk1mx/checkout/src/click/core.py:899: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_info_dict.py::test_command[Command] - NotImplementedError
+FAILED tests/test_info_dict.py::test_command[Group] - NotImplementedError
+FAILED tests/test_info_dict.py::test_command[Nested Group] - NotImplementedError
+FAILED tests/test_info_dict.py::test_context - NotImplementedError
+4 failed in 0.51s

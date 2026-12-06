@@ -1,0 +1,101 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____________________________ test_argument_order ______________________________
+
+    def test_argument_order():
+        cli = Command(
+            "cli",
+            params=[
+                Argument(["plain"]),
+                Argument(["c1"], type=Choice(["a1", "a2", "b"])),
+                Argument(["c2"], type=Choice(["c1", "c2", "d"])),
+            ],
+        )
+        # first argument has no completions
+>       assert _get_words(cli, [], "") == []
+
+tests/test_shell_completion.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_shell_completion.py:22: in _get_words
+    return [c.value for c in _get_completions(cli, args, incomplete)]
+tests/test_shell_completion.py:18: in _get_completions
+    return comp.get_completions(args, incomplete)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpda937ejk/checkout/src/click/shell_completion.py:275: in get_completions
+    return obj.shell_complete(ctx, incomplete)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpda937ejk/checkout/src/click/core.py:2449: in shell_complete
+    return self.type.shell_complete(ctx, self, incomplete)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = STRING, ctx = <click.core.Context object at 0x105f3ff10>
+param = <Argument plain>, incomplete = ''
+
+    def shell_complete(
+        self, ctx: "Context", param: "Parameter", incomplete: str
+    ) -> t.List["CompletionItem"]:
+        """Return a list of
+        :class:`~click.shell_completion.CompletionItem` objects for the
+        incomplete value. Most types do not provide completions, but
+        some do, and this allows custom types to provide custom
+        completions as well.
+    
+        :param ctx: Invocation context for this command.
+        :param param: The parameter that is requesting completion.
+        :param incomplete: Value being completed. May be empty.
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpda937ejk/checkout/src/click/types.py:154: NotImplementedError
+_____________________________ test_option_optional _____________________________
+
+    def test_option_optional():
+        cli = Command(
+            "cli",
+            add_help_option=False,
+            params=[
+                Option(["--name"], is_flag=False, flag_value="value"),
+                Option(["--flag"], is_flag=True),
+            ],
+        )
+>       assert _get_words(cli, ["--name"], "") == []
+
+tests/test_shell_completion.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_shell_completion.py:22: in _get_words
+    return [c.value for c in _get_completions(cli, args, incomplete)]
+tests/test_shell_completion.py:18: in _get_completions
+    return comp.get_completions(args, incomplete)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpda937ejk/checkout/src/click/shell_completion.py:275: in get_completions
+    return obj.shell_complete(ctx, incomplete)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpda937ejk/checkout/src/click/core.py:2449: in shell_complete
+    return self.type.shell_complete(ctx, self, incomplete)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = STRING, ctx = <click.core.Context object at 0x1200431c0>
+param = <Option name>, incomplete = ''
+
+    def shell_complete(
+        self, ctx: "Context", param: "Parameter", incomplete: str
+    ) -> t.List["CompletionItem"]:
+        """Return a list of
+        :class:`~click.shell_completion.CompletionItem` objects for the
+        incomplete value. Most types do not provide completions, but
+        some do, and this allows custom types to provide custom
+        completions as well.
+    
+        :param ctx: Invocation context for this command.
+        :param param: The parameter that is requesting completion.
+        :param incomplete: Value being completed. May be empty.
+    
+        .. versionadded:: 8.0
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpda937ejk/checkout/src/click/types.py:154: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_shell_completion.py::test_argument_order - NotImplementedError
+FAILED tests/test_shell_completion.py::test_option_optional - NotImplementedE...
+2 failed in 0.36s

@@ -1,0 +1,2 @@
+tests/test_testing.py::test_with_color_but_pause_not_blocking
+tests/test_utils.py::test_echo_writing_to_standard_error

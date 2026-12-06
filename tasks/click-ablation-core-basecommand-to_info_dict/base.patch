@@ -1,0 +1,75 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -896,7 +896,7 @@
+ 
+         .. versionadded:: 8.0
+         """
+-        return {"name": self.name}
++        raise NotImplementedError
+ 
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+--- a/tests/test_info_dict.py
++++ b/tests/test_info_dict.py
+@@ -213,59 +213,8 @@
+     assert out == expect
+ 
+ 
+-@pytest.mark.parametrize(
+-    ("obj", "expect"),
+-    [
+-        pytest.param(*HELLO_COMMAND, id="Command"),
+-        pytest.param(*HELLO_GROUP, id="Group"),
+-        pytest.param(
+-            click.Group(
+-                "base",
+-                [click.Command("test", params=[NAME_ARGUMENT[0]]), HELLO_GROUP[0]],
+-            ),
+-            {
+-                "name": "base",
+-                "params": [HELP_OPTION[1]],
+-                "help": None,
+-                "epilog": None,
+-                "short_help": None,
+-                "hidden": False,
+-                "deprecated": False,
+-                "commands": {
+-                    "cli": HELLO_GROUP[1],
+-                    "test": {
+-                        "name": "test",
+-                        "params": [NAME_ARGUMENT[1], HELP_OPTION[1]],
+-                        "help": None,
+-                        "epilog": None,
+-                        "short_help": None,
+-                        "hidden": False,
+-                        "deprecated": False,
+-                    },
+-                },
+-                "chain": False,
+-            },
+-            id="Nested Group",
+-        ),
+-    ],
+-)
+-def test_command(obj, expect):
+-    ctx = click.Context(obj)
+-    out = obj.to_info_dict(ctx)
+-    assert out == expect
+-
+-
+-def test_context():
+-    ctx = click.Context(HELLO_COMMAND[0])
+-    out = ctx.to_info_dict()
+-    assert out == {
+-        "command": HELLO_COMMAND[1],
+-        "info_name": None,
+-        "allow_extra_args": False,
+-        "allow_interspersed_args": True,
+-        "ignore_unknown_options": False,
+-        "auto_envvar_prefix": None,
+-    }
++
++
+ 
+ 
+ def test_paramtype_no_name():

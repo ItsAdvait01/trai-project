@@ -1,0 +1,14 @@
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -289,7 +289,10 @@
+         completions, then calls :meth:`format_completion` for each
+         completion.
+         """
+-        raise NotImplementedError
++        args, incomplete = self.get_completion_args()
++        completions = self.get_completions(args, incomplete)
++        out = [self.format_completion(item) for item in completions]
++        return "\n".join(out)
+ 
+ 
+ class BashComplete(ShellComplete):

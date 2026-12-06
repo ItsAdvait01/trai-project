@@ -1,0 +1,70 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____________________________ test_echo_stdin_stream ____________________________
+
+    def test_echo_stdin_stream():
+        @click.command()
+        def test():
+            i = click.get_binary_stream("stdin")
+            o = click.get_binary_stream("stdout")
+            while True:
+                chunk = i.read(4096)
+                if not chunk:
+                    break
+                o.write(chunk)
+                o.flush()
+    
+        runner = CliRunner(echo_stdin=True)
+        result = runner.invoke(test, input="Hello World!\n")
+>       assert not result.exception
+E       assert not NotImplementedError()
+E        +  where NotImplementedError() = <Result NotImplementedError()>.exception
+
+tests/test_testing.py:44: AssertionError
+_________________________________ test_runner __________________________________
+
+    def test_runner():
+        @click.command()
+        def test():
+            i = click.get_binary_stream("stdin")
+            o = click.get_binary_stream("stdout")
+            while True:
+                chunk = i.read(4096)
+                if not chunk:
+                    break
+                o.write(chunk)
+                o.flush()
+    
+        runner = CliRunner()
+        result = runner.invoke(test, input="Hello World!\n")
+>       assert not result.exception
+E       assert not NotImplementedError()
+E        +  where NotImplementedError() = <Result NotImplementedError()>.exception
+
+tests/test_testing.py:26: AssertionError
+___________________________ test_runner_with_stream ____________________________
+
+    def test_runner_with_stream():
+        @click.command()
+        def test():
+            i = click.get_binary_stream("stdin")
+            o = click.get_binary_stream("stdout")
+            while True:
+                chunk = i.read(4096)
+                if not chunk:
+                    break
+                o.write(chunk)
+                o.flush()
+    
+        runner = CliRunner()
+        result = runner.invoke(test, input=BytesIO(b"Hello World!\n"))
+>       assert not result.exception
+E       assert not NotImplementedError()
+E        +  where NotImplementedError() = <Result NotImplementedError()>.exception
+
+tests/test_testing.py:102: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_testing.py::test_echo_stdin_stream - assert not NotImplemen...
+FAILED tests/test_testing.py::test_runner - assert not NotImplementedError()
+FAILED tests/test_testing.py::test_runner_with_stream - assert not NotImpleme...
+3 failed in 0.09s

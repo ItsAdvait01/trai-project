@@ -1,0 +1,11 @@
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -151,7 +151,7 @@
+ 
+         .. versionadded:: 8.0
+         """
+-        raise NotImplementedError
++        return []
+ 
+ 
+ class CompositeParamType(ParamType):

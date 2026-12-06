@@ -1,0 +1,26 @@
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -251,7 +251,7 @@
+         :attr:`source_template` with the dict returned by
+         :meth:`source_vars`.
+         """
+-        return self.source_template % self.source_vars()
++        raise NotImplementedError
+ 
+     def get_completion_args(self) -> t.Tuple[t.List[str], str]:
+         """Use the env vars defined by the shell script to return a
+--- a/tests/test_shell_completion.py
++++ b/tests/test_shell_completion.py
+@@ -295,12 +295,6 @@
+     )
+ 
+ 
+-@pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
+-@pytest.mark.usefixtures("_patch_for_completion")
+-def test_full_source(runner, shell):
+-    cli = Group("cli", commands=[Command("a"), Command("b")])
+-    result = runner.invoke(cli, env={"_CLI_COMPLETE": f"{shell}_source"})
+-    assert f"_CLI_COMPLETE={shell}_complete" in result.output
+ 
+ 
+ @pytest.mark.parametrize(

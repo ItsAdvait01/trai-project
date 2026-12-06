@@ -1,0 +1,17 @@
+{
+  "task_id": "click-timemachine-bf1e8be90c46",
+  "repo_name": "pallets/click",
+  "base_commit": "5b1624bf09947d6f10eaffd63d6fb737dfe7656a",
+  "mode": "timemachine",
+  "category": "cli_argument_parsing",
+  "difficulty": "medium",
+  "problem_statement": "show correct value for flag default when using default_map",
+  "leaked_symbols_removed": [],
+  "target_files": [
+    "src/click/core.py"
+  ],
+  "base_patch": "",
+  "gold_patch": "diff --git a/src/click/core.py b/src/click/core.py\nindex 367beb266523d07c267e8f80d129ee20a084f76f..ab7d45250a8bc80ab9a86edc5fdac409ae6705fd 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2800,7 +2800,7 @@ class Option(Parameter):\n                 # For boolean flags that have distinct True/False opts,\n                 # use the opt without prefix instead of the value.\n                 default_string = split_opt(\n-                    (self.opts if self.default else self.secondary_opts)[0]\n+                    (self.opts if default_value else self.secondary_opts)[0]\n                 )[1]\n             elif self.is_bool_flag and not self.secondary_opts and not default_value:\n                 default_string = \"\"\n",
+  "test_patch": "--- a/tests/test_defaults.py\n+++ b/tests/test_defaults.py\n@@ -59,3 +59,50 @@\n \n     result = runner.invoke(cli, [\"-y\", \"-n\", \"-f\", \"-v\", \"-q\"], standalone_mode=False)\n     assert result.return_value == ((True, False), (True,), (1, -1))\n+\n+\n+def test_flag_default_map(runner):\n+    \"\"\"test flag with default map\"\"\"\n+\n+    @click.group()\n+    def cli():\n+        pass\n+\n+    @cli.command()\n+    @click.option(\"--name/--no-name\", is_flag=True, show_default=True, help=\"name flag\")\n+    def foo(name):\n+        click.echo(name)\n+\n+    result = runner.invoke(cli, [\"foo\"])\n+    assert \"False\" in result.output\n+\n+    result = runner.invoke(cli, [\"foo\", \"--help\"])\n+    assert \"default: no-name\" in result.output\n+\n+    result = runner.invoke(cli, [\"foo\"], default_map={\"foo\": {\"name\": True}})\n+    assert \"True\" in result.output\n+\n+    result = runner.invoke(cli, [\"foo\", \"--help\"], default_map={\"foo\": {\"name\": True}})\n+    assert \"default: name\" in result.output\n+\n+\n+def test_flag_default_map_overrides_true_with_false(runner):\n+    @click.group()\n+    def cli():\n+        pass\n+\n+    @cli.command()\n+    @click.option(\"--name/--no-name\", default=True, show_default=True)\n+    def foo(name):\n+        click.echo(name)\n+\n+    configured = {\"foo\": {\"name\": False}}\n+    result = runner.invoke(cli, [\"foo\", \"--help\"])\n+    assert result.exit_code == 0\n+    assert \"default: name\" in result.output\n+    result = runner.invoke(cli, [\"foo\", \"--help\"], default_map=configured)\n+    assert result.exit_code == 0\n+    assert \"default: no-name\" in result.output\n+    result = runner.invoke(cli, [\"foo\"], default_map=configured)\n+    assert result.exit_code == 0\n+    assert result.output.strip() == \"False\"\n",
+  "verification": null
+}

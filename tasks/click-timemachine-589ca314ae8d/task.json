@@ -1,0 +1,17 @@
+{
+  "task_id": "click-timemachine-589ca314ae8d",
+  "repo_name": "pallets/click",
+  "base_commit": "a4f5450a2541e2f2f8cacf57f50435eb78422f99",
+  "mode": "timemachine",
+  "category": "cli_argument_parsing",
+  "difficulty": "medium",
+  "problem_statement": "avoid empty lines if help text is empty",
+  "leaked_symbols_removed": [],
+  "target_files": [
+    "src/click/core.py"
+  ],
+  "base_patch": "",
+  "gold_patch": "diff --git a/src/click/core.py b/src/click/core.py\nindex d61f7babd55394e3b08c69841624ac6f22798c38..9a5f88ad364531a1119efa9e833801b7f3108f2d 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1360,13 +1360,16 @@ class Command(BaseCommand):\n \n     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:\n         \"\"\"Writes the help text to the formatter if it exists.\"\"\"\n-        text = self.help if self.help is not None else \"\"\n+        if self.help is not None:\n+            # truncate the help text to the first form feed\n+            text = inspect.cleandoc(self.help).partition(\"\\f\")[0]\n+        else:\n+            text = \"\"\n \n         if self.deprecated:\n             text = _(\"(Deprecated) {text}\").format(text=text)\n \n         if text:\n-            text = inspect.cleandoc(text).partition(\"\\f\")[0]\n             formatter.write_paragraph()\n \n             with formatter.indentation():\n",
+  "test_patch": "diff --git a/tests/test_commands.py b/tests/test_commands.py\nindex 3a0d4b9c671c6b64a58327688e40ed5ce395aea1..d72a1825ed97c4dfc7de41f071967f19fb1e890a 100644\n--- a/tests/test_commands.py\n+++ b/tests/test_commands.py\n@@ -95,20 +95,6 @@ def test_auto_shorthelp(runner):\n     )\n \n \n-def test_help_truncation(runner):\n-    @click.command()\n-    def cli():\n-        \"\"\"This is a command with truncated help.\n-        \\f\n-\n-        This text should be truncated.\n-        \"\"\"\n-\n-    result = runner.invoke(cli, [\"--help\"])\n-    assert result.exit_code == 0\n-    assert \"This is a command with truncated help.\" in result.output\n-\n-\n def test_no_args_is_help(runner):\n     @click.command(no_args_is_help=True)\n     def cli():\ndiff --git a/tests/test_formatting.py b/tests/test_formatting.py\nindex 1cbf32becb3004ed068ff5f637f51dfb0efed87c..fe7e7bad1f7e0b2e414f76a2f7486ae37d7098b5 100644\n--- a/tests/test_formatting.py\n+++ b/tests/test_formatting.py\n@@ -296,6 +296,26 @@ def test_truncating_docstring(runner):\n     ]\n \n \n+def test_truncating_docstring_no_help(runner):\n+    @click.command()\n+    @click.pass_context\n+    def cli(ctx):\n+        \"\"\"\n+        \\f\n+\n+        This text should be truncated.\n+        \"\"\"\n+\n+    result = runner.invoke(cli, [\"--help\"], terminal_width=60)\n+    assert not result.exception\n+    assert result.output.splitlines() == [\n+        \"Usage: cli [OPTIONS]\",\n+        \"\",\n+        \"Options:\",\n+        \"  --help  Show this message and exit.\",\n+    ]\n+\n+\n def test_removing_multiline_marker(runner):\n     @click.group()\n     def cli():\n",
+  "verification": null
+}

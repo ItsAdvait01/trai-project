@@ -1,0 +1,20 @@
+def test_flag_default_map_overrides_true_with_false(runner):
+    @click.group()
+    def cli():
+        pass
+
+    @cli.command()
+    @click.option("--name/--no-name", default=True, show_default=True)
+    def foo(name):
+        click.echo(name)
+
+    configured = {"foo": {"name": False}}
+    result = runner.invoke(cli, ["foo", "--help"])
+    assert result.exit_code == 0
+    assert "default: name" in result.output
+    result = runner.invoke(cli, ["foo", "--help"], default_map=configured)
+    assert result.exit_code == 0
+    assert "default: no-name" in result.output
+    result = runner.invoke(cli, ["foo"], default_map=configured)
+    assert result.exit_code == 0
+    assert result.output.strip() == "False"

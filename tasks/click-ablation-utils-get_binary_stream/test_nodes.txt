@@ -1,0 +1,3 @@
+tests/test_testing.py::test_echo_stdin_stream
+tests/test_testing.py::test_runner
+tests/test_testing.py::test_runner_with_stream

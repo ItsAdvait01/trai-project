@@ -1,0 +1,20 @@
+{
+  "seed": 0,
+  "bundle": "click-ablation-core-context-forward",
+  "commit": "934813e4d421071a1b3db3973c02fe2721359a6e",
+  "test_nodes": [
+    "tests/test_commands.py::test_forwarded_params_consistency",
+    "tests/test_commands.py::test_other_command_forward"
+  ],
+  "held_out": true,
+  "base_only_changed": "src/click/core.py",
+  "gold_restored_original": true,
+  "repeat_identical": true,
+  "sha256": {
+    "base.patch": "5e8d9ccc1794cf5ebaffc56ba16ae230907747a145411c6a348730f3b4d69139",
+    "gold.patch": "3a573209d98273d5ccdd1004a820eeb9589770b78fcfd8e3195daf60a3ce0492",
+    "task.json": "3733d244c37653764b1f309b218a4d7ed4fad35a903dda3afc0bba0ceab893a6",
+    "test.patch": "d67e11c9ba4b4096df54a3b0b0015c0d277cda742085bd8190906a074900ca6d",
+    "test_nodes.txt": "ce7d54d423eefde3af6312e5f82f1df42ea6892f43e3359657578e359bb11246"
+  }
+}

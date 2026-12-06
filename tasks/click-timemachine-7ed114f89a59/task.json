@@ -1,0 +1,17 @@
+{
+  "task_id": "click-timemachine-7ed114f89a59",
+  "repo_name": "pallets/click",
+  "base_commit": "e4066e1f325088ee42ae7bc0bc6c2e47533ff2c3",
+  "mode": "timemachine",
+  "category": "cli_argument_parsing",
+  "difficulty": "medium",
+  "problem_statement": "move command cls setting after assert check",
+  "leaked_symbols_removed": [],
+  "target_files": [
+    "src/click/core.py"
+  ],
+  "base_patch": "",
+  "gold_patch": "diff --git a/src/click/core.py b/src/click/core.py\nindex a6fc501e263aa51cfd751999302ad626302f2786..b03a76039372501a7518d1d7e484684ba49ba2e9 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1871,9 +1871,6 @@ class Group(MultiCommand):\n         \"\"\"\n         from .decorators import command\n \n-        if self.command_class and kwargs.get(\"cls\") is None:\n-            kwargs[\"cls\"] = self.command_class\n-\n         func: t.Optional[t.Callable[..., t.Any]] = None\n \n         if args and callable(args[0]):\n@@ -1883,6 +1880,9 @@ class Group(MultiCommand):\n             (func,) = args\n             args = ()\n \n+        if self.command_class and kwargs.get(\"cls\") is None:\n+            kwargs[\"cls\"] = self.command_class\n+\n         def decorator(f: t.Callable[..., t.Any]) -> Command:\n             cmd: Command = command(*args, **kwargs)(f)\n             self.add_command(cmd)\n",
+  "test_patch": "diff --git a/tests/test_command_decorators.py b/tests/test_command_decorators.py\nindex 9d54d7b27b71f1f04fa3ca6827e591aa59f2d29d..cfdab3c31f944e8532899bda170e325b2b708504 100644\n--- a/tests/test_command_decorators.py\n+++ b/tests/test_command_decorators.py\n@@ -11,6 +11,26 @@ def test_command_no_parens(runner):\n     assert result.output == \"hello\\n\"\n \n \n+def test_custom_command_no_parens(runner):\n+    class CustomCommand(click.Command):\n+        pass\n+\n+    class CustomGroup(click.Group):\n+        command_class = CustomCommand\n+\n+    @click.group(cls=CustomGroup)\n+    def grp():\n+        pass\n+\n+    @grp.command\n+    def cli():\n+        click.echo(\"hello custom command class\")\n+\n+    result = runner.invoke(cli)\n+    assert result.exception is None\n+    assert result.output == \"hello custom command class\\n\"\n+\n+\n def test_group_no_parens(runner):\n     @click.group\n     def grp():\n",
+  "verification": null
+}

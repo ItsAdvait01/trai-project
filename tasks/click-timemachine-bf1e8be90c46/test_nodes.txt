@@ -1,0 +1,2 @@
+tests/test_defaults.py::test_flag_default_map
+tests/test_defaults.py::test_flag_default_map_overrides_true_with_false

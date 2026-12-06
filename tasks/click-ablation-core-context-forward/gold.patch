@@ -1,0 +1,19 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -796,7 +796,15 @@
+             All ``kwargs`` are tracked in :attr:`params` so they will be
+             passed if ``forward`` is called at multiple levels.
+         """
+-        raise NotImplementedError
++        # Can only forward to other commands, not direct callbacks.
++        if not isinstance(__cmd, Command):
++            raise TypeError("Callback is not a command.")
++
++        for param in __self.params:
++            if param not in kwargs:
++                kwargs[param] = __self.params[param]
++
++        return __self.invoke(__cmd, *args, **kwargs)
+ 
+     def set_parameter_source(self, name: str, source: ParameterSource) -> None:
+         """Set the source of a parameter. This indicates the location

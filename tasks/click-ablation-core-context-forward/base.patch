@@ -1,0 +1,70 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -796,15 +796,7 @@
+             All ``kwargs`` are tracked in :attr:`params` so they will be
+             passed if ``forward`` is called at multiple levels.
+         """
+-        # Can only forward to other commands, not direct callbacks.
+-        if not isinstance(__cmd, Command):
+-            raise TypeError("Callback is not a command.")
+-
+-        for param in __self.params:
+-            if param not in kwargs:
+-                kwargs[param] = __self.params[param]
+-
+-        return __self.invoke(__cmd, *args, **kwargs)
++        raise NotImplementedError
+ 
+     def set_parameter_source(self, name: str, source: ParameterSource) -> None:
+         """Set the source of a parameter. This indicates the location
+--- a/tests/test_commands.py
++++ b/tests/test_commands.py
+@@ -21,46 +21,8 @@
+     assert result.output == "42\n"
+ 
+ 
+-def test_other_command_forward(runner):
+-    cli = click.Group()
+-
+-    @cli.command()
+-    @click.option("--count", default=1)
+-    def test(count):
+-        click.echo(f"Count: {count:d}")
+-
+-    @cli.command()
+-    @click.option("--count", default=1)
+-    @click.pass_context
+-    def dist(ctx, count):
+-        ctx.forward(test)
+-        ctx.invoke(test, count=42)
+-
+-    result = runner.invoke(cli, ["dist"])
+-    assert not result.exception
+-    assert result.output == "Count: 1\nCount: 42\n"
+-
+-
+-def test_forwarded_params_consistency(runner):
+-    cli = click.Group()
+-
+-    @cli.command()
+-    @click.option("-a")
+-    @click.pass_context
+-    def first(ctx, **kwargs):
+-        click.echo(f"{ctx.params}")
+-
+-    @cli.command()
+-    @click.option("-a")
+-    @click.option("-b")
+-    @click.pass_context
+-    def second(ctx, **kwargs):
+-        click.echo(f"{ctx.params}")
+-        ctx.forward(first)
+-
+-    result = runner.invoke(cli, ["second", "-a", "foo", "-b", "bar"])
+-    assert not result.exception
+-    assert result.output == "{'a': 'foo', 'b': 'bar'}\n{'a': 'foo', 'b': 'bar'}\n"
++
++
+ 
+ 
+ def test_auto_shorthelp(runner):

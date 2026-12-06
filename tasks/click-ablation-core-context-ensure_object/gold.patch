@@ -1,0 +1,14 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -647,7 +647,10 @@
+         """Like :meth:`find_object` but sets the innermost object to a
+         new instance of `object_type` if it does not exist.
+         """
+-        raise NotImplementedError
++        rv = self.find_object(object_type)
++        if rv is None:
++            self.obj = rv = object_type()
++        return rv
+ 
+     @t.overload
+     def lookup_default(

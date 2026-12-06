@@ -1,0 +1,15 @@
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -40,7 +40,11 @@
+     context onwards (:attr:`Context.obj`).  This is useful if that object
+     represents the state of a nested system.
+     """
+-    raise NotImplementedError
++
++    def new_func(*args: "P.args", **kwargs: "P.kwargs") -> "R":
++        return f(get_current_context().obj, *args, **kwargs)
++
++    return update_wrapper(new_func, f)
+ 
+ 
+ def make_pass_decorator(

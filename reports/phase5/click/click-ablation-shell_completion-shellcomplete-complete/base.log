@@ -1,0 +1,210 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+____________________________ test_context_settings _____________________________
+
+runner = <click.testing.CliRunner object at 0x103bd23b0>
+
+    @pytest.mark.usefixtures("_patch_for_completion")
+    def test_context_settings(runner):
+        def complete(ctx, param, incomplete):
+            return ctx.obj["choices"]
+    
+        cli = Command("cli", params=[Argument("x", shell_complete=complete)])
+        result = runner.invoke(
+            cli,
+            obj={"choices": ["a", "b"]},
+            env={"COMP_WORDS": "", "COMP_CWORD": "0", "_CLI_COMPLETE": "bash_complete"},
+        )
+>       assert result.output == "plain,a\nplain,b\n"
+E       AssertionError: assert '' == 'plain,a\nplain,b\n'
+E         
+E         - plain,a
+E         - plain,b
+
+tests/test_shell_completion.py:336: AssertionError
+_______________ test_full_complete[bash-env0-plain,a\nplain,b\n] _______________
+
+runner = <click.testing.CliRunner object at 0x1044efaf0>, shell = 'bash'
+env = {'COMP_CWORD': '0', 'COMP_WORDS': '', '_CLI_COMPLETE': 'bash_complete'}
+expect = 'plain,a\nplain,b\n'
+
+    @pytest.mark.parametrize(
+        ("shell", "env", "expect"),
+        [
+            ("bash", {"COMP_WORDS": "", "COMP_CWORD": "0"}, "plain,a\nplain,b\n"),
+            ("bash", {"COMP_WORDS": "a b", "COMP_CWORD": "1"}, "plain,b\n"),
+            ("zsh", {"COMP_WORDS": "", "COMP_CWORD": "0"}, "plain\na\n_\nplain\nb\nbee\n"),
+            ("zsh", {"COMP_WORDS": "a b", "COMP_CWORD": "1"}, "plain\nb\nbee\n"),
+            ("fish", {"COMP_WORDS": "", "COMP_CWORD": ""}, "plain,a\nplain,b\tbee\n"),
+            ("fish", {"COMP_WORDS": "a b", "COMP_CWORD": "b"}, "plain,b\tbee\n"),
+        ],
+    )
+    @pytest.mark.usefixtures("_patch_for_completion")
+    def test_full_complete(runner, shell, env, expect):
+        cli = Group("cli", commands=[Command("a"), Command("b", help="bee")])
+        env["_CLI_COMPLETE"] = f"{shell}_complete"
+        result = runner.invoke(cli, env=env)
+>       assert result.output == expect
+E       AssertionError: assert '' == 'plain,a\nplain,b\n'
+E         
+E         - plain,a
+E         - plain,b
+
+tests/test_shell_completion.py:322: AssertionError
+___________________ test_full_complete[bash-env1-plain,b\n] ____________________
+
+runner = <click.testing.CliRunner object at 0x103f051e0>, shell = 'bash'
+env = {'COMP_CWORD': '1', 'COMP_WORDS': 'a b', '_CLI_COMPLETE': 'bash_complete'}
+expect = 'plain,b\n'
+
+    @pytest.mark.parametrize(
+        ("shell", "env", "expect"),
+        [
+            ("bash", {"COMP_WORDS": "", "COMP_CWORD": "0"}, "plain,a\nplain,b\n"),
+            ("bash", {"COMP_WORDS": "a b", "COMP_CWORD": "1"}, "plain,b\n"),
+            ("zsh", {"COMP_WORDS": "", "COMP_CWORD": "0"}, "plain\na\n_\nplain\nb\nbee\n"),
+            ("zsh", {"COMP_WORDS": "a b", "COMP_CWORD": "1"}, "plain\nb\nbee\n"),
+            ("fish", {"COMP_WORDS": "", "COMP_CWORD": ""}, "plain,a\nplain,b\tbee\n"),
+            ("fish", {"COMP_WORDS": "a b", "COMP_CWORD": "b"}, "plain,b\tbee\n"),
+        ],
+    )
+    @pytest.mark.usefixtures("_patch_for_completion")
+    def test_full_complete(runner, shell, env, expect):
+        cli = Group("cli", commands=[Command("a"), Command("b", help="bee")])
+        env["_CLI_COMPLETE"] = f"{shell}_complete"
+        result = runner.invoke(cli, env=env)
+>       assert result.output == expect
+E       AssertionError: assert '' == 'plain,b\n'
+E         
+E         - plain,b
+
+tests/test_shell_completion.py:322: AssertionError
+____________ test_full_complete[fish-env4-plain,a\nplain,b\tbee\n] _____________
+
+runner = <click.testing.CliRunner object at 0x1044ddc90>, shell = 'fish'
+env = {'COMP_CWORD': '', 'COMP_WORDS': '', '_CLI_COMPLETE': 'fish_complete'}
+expect = 'plain,a\nplain,b\tbee\n'
+
+    @pytest.mark.parametrize(
+        ("shell", "env", "expect"),
+        [
+            ("bash", {"COMP_WORDS": "", "COMP_CWORD": "0"}, "plain,a\nplain,b\n"),
+            ("bash", {"COMP_WORDS": "a b", "COMP_CWORD": "1"}, "plain,b\n"),
+            ("zsh", {"COMP_WORDS": "", "COMP_CWORD": "0"}, "plain\na\n_\nplain\nb\nbee\n"),
+            ("zsh", {"COMP_WORDS": "a b", "COMP_CWORD": "1"}, "plain\nb\nbee\n"),
+            ("fish", {"COMP_WORDS": "", "COMP_CWORD": ""}, "plain,a\nplain,b\tbee\n"),
+            ("fish", {"COMP_WORDS": "a b", "COMP_CWORD": "b"}, "plain,b\tbee\n"),
+        ],
+    )
+    @pytest.mark.usefixtures("_patch_for_completion")
+    def test_full_complete(runner, shell, env, expect):
+        cli = Group("cli", commands=[Command("a"), Command("b", help="bee")])
+        env["_CLI_COMPLETE"] = f"{shell}_complete"
+        result = runner.invoke(cli, env=env)
+>       assert result.output == expect
+E       AssertionError: assert '' == 'plain,a\nplain,b\tbee\n'
+E         
+E         - plain,a
+E         - plain,b	bee
+
+tests/test_shell_completion.py:322: AssertionError
+_________________ test_full_complete[fish-env5-plain,b\tbee\n] _________________
+
+runner = <click.testing.CliRunner object at 0x103c043a0>, shell = 'fish'
+env = {'COMP_CWORD': 'b', 'COMP_WORDS': 'a b', '_CLI_COMPLETE': 'fish_complete'}
+expect = 'plain,b\tbee\n'
+
+    @pytest.mark.parametrize(
+        ("shell", "env", "expect"),
+        [
+            ("bash", {"COMP_WORDS": "", "COMP_CWORD": "0"}, "plain,a\nplain,b\n"),
+            ("bash", {"COMP_WORDS": "a b", "COMP_CWORD": "1"}, "plain,b\n"),
+            ("zsh", {"COMP_WORDS": "", "COMP_CWORD": "0"}, "plain\na\n_\nplain\nb\nbee\n"),
+            ("zsh", {"COMP_WORDS": "a b", "COMP_CWORD": "1"}, "plain\nb\nbee\n"),
+            ("fish", {"COMP_WORDS": "", "COMP_CWORD": ""}, "plain,a\nplain,b\tbee\n"),
+            ("fish", {"COMP_WORDS": "a b", "COMP_CWORD": "b"}, "plain,b\tbee\n"),
+        ],
+    )
+    @pytest.mark.usefixtures("_patch_for_completion")
+    def test_full_complete(runner, shell, env, expect):
+        cli = Group("cli", commands=[Command("a"), Command("b", help="bee")])
+        env["_CLI_COMPLETE"] = f"{shell}_complete"
+        result = runner.invoke(cli, env=env)
+>       assert result.output == expect
+E       AssertionError: assert '' == 'plain,b\tbee\n'
+E         
+E         - plain,b	bee
+
+tests/test_shell_completion.py:322: AssertionError
+__________ test_full_complete[zsh-env2-plain\na\n_\nplain\nb\nbee\n] ___________
+
+runner = <click.testing.CliRunner object at 0x103c32b90>, shell = 'zsh'
+env = {'COMP_CWORD': '0', 'COMP_WORDS': '', '_CLI_COMPLETE': 'zsh_complete'}
+expect = 'plain\na\n_\nplain\nb\nbee\n'
+
+    @pytest.mark.parametrize(
+        ("shell", "env", "expect"),
+        [
+            ("bash", {"COMP_WORDS": "", "COMP_CWORD": "0"}, "plain,a\nplain,b\n"),
+            ("bash", {"COMP_WORDS": "a b", "COMP_CWORD": "1"}, "plain,b\n"),
+            ("zsh", {"COMP_WORDS": "", "COMP_CWORD": "0"}, "plain\na\n_\nplain\nb\nbee\n"),
+            ("zsh", {"COMP_WORDS": "a b", "COMP_CWORD": "1"}, "plain\nb\nbee\n"),
+            ("fish", {"COMP_WORDS": "", "COMP_CWORD": ""}, "plain,a\nplain,b\tbee\n"),
+            ("fish", {"COMP_WORDS": "a b", "COMP_CWORD": "b"}, "plain,b\tbee\n"),
+        ],
+    )
+    @pytest.mark.usefixtures("_patch_for_completion")
+    def test_full_complete(runner, shell, env, expect):
+        cli = Group("cli", commands=[Command("a"), Command("b", help="bee")])
+        env["_CLI_COMPLETE"] = f"{shell}_complete"
+        result = runner.invoke(cli, env=env)
+>       assert result.output == expect
+E       AssertionError: assert '' == 'plain\na\n_\nplain\nb\nbee\n'
+E         
+E         - plain
+E         - a
+E         - _
+E         - plain
+E         - b
+E         - bee
+
+tests/test_shell_completion.py:322: AssertionError
+_________________ test_full_complete[zsh-env3-plain\nb\nbee\n] _________________
+
+runner = <click.testing.CliRunner object at 0x103c3a5f0>, shell = 'zsh'
+env = {'COMP_CWORD': '1', 'COMP_WORDS': 'a b', '_CLI_COMPLETE': 'zsh_complete'}
+expect = 'plain\nb\nbee\n'
+
+    @pytest.mark.parametrize(
+        ("shell", "env", "expect"),
+        [
+            ("bash", {"COMP_WORDS": "", "COMP_CWORD": "0"}, "plain,a\nplain,b\n"),
+            ("bash", {"COMP_WORDS": "a b", "COMP_CWORD": "1"}, "plain,b\n"),
+            ("zsh", {"COMP_WORDS": "", "COMP_CWORD": "0"}, "plain\na\n_\nplain\nb\nbee\n"),
+            ("zsh", {"COMP_WORDS": "a b", "COMP_CWORD": "1"}, "plain\nb\nbee\n"),
+            ("fish", {"COMP_WORDS": "", "COMP_CWORD": ""}, "plain,a\nplain,b\tbee\n"),
+            ("fish", {"COMP_WORDS": "a b", "COMP_CWORD": "b"}, "plain,b\tbee\n"),
+        ],
+    )
+    @pytest.mark.usefixtures("_patch_for_completion")
+    def test_full_complete(runner, shell, env, expect):
+        cli = Group("cli", commands=[Command("a"), Command("b", help="bee")])
+        env["_CLI_COMPLETE"] = f"{shell}_complete"
+        result = runner.invoke(cli, env=env)
+>       assert result.output == expect
+E       AssertionError: assert '' == 'plain\nb\nbee\n'
+E         
+E         - plain
+E         - b
+E         - bee
+
+tests/test_shell_completion.py:322: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_shell_completion.py::test_context_settings - AssertionError...
+FAILED tests/test_shell_completion.py::test_full_complete[bash-env0-plain,a\nplain,b\n]
+FAILED tests/test_shell_completion.py::test_full_complete[bash-env1-plain,b\n]
+FAILED tests/test_shell_completion.py::test_full_complete[fish-env4-plain,a\nplain,b\tbee\n]
+FAILED tests/test_shell_completion.py::test_full_complete[fish-env5-plain,b\tbee\n]
+FAILED tests/test_shell_completion.py::test_full_complete[zsh-env2-plain\na\n_\nplain\nb\nbee\n]
+FAILED tests/test_shell_completion.py::test_full_complete[zsh-env3-plain\nb\nbee\n]
+7 failed in 0.15s

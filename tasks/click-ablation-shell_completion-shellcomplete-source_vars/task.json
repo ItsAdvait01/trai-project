@@ -1,0 +1,17 @@
+{
+  "task_id": "click-ablation-shell_completion-shellcomplete-source_vars",
+  "repo_name": "pallets/click",
+  "base_commit": "934813e4d421071a1b3db3973c02fe2721359a6e",
+  "mode": "ablation",
+  "category": "state_env_resolution",
+  "difficulty": "medium",
+  "problem_statement": "Restore the documented behavior of ShellComplete.source_vars. Vars for formatting :attr:`source_template`.",
+  "leaked_symbols_removed": [],
+  "target_files": [
+    "src/click/shell_completion.py"
+  ],
+  "base_patch": "--- a/src/click/shell_completion.py\n+++ b/src/click/shell_completion.py\n@@ -239,11 +239,7 @@\n         By default this provides ``complete_func``, ``complete_var``,\n         and ``prog_name``.\n         \"\"\"\n-        return {\n-            \"complete_func\": self.func_name,\n-            \"complete_var\": self.complete_var,\n-            \"prog_name\": self.prog_name,\n-        }\n+        raise NotImplementedError\n \n     def source(self) -> str:\n         \"\"\"Produce the shell script that defines the completion\n--- a/tests/test_shell_completion.py\n+++ b/tests/test_shell_completion.py\n@@ -295,12 +295,6 @@\n     )\n \n \n-@pytest.mark.parametrize(\"shell\", [\"bash\", \"zsh\", \"fish\"])\n-@pytest.mark.usefixtures(\"_patch_for_completion\")\n-def test_full_source(runner, shell):\n-    cli = Group(\"cli\", commands=[Command(\"a\"), Command(\"b\")])\n-    result = runner.invoke(cli, env={\"_CLI_COMPLETE\": f\"{shell}_source\"})\n-    assert f\"_CLI_COMPLETE={shell}_complete\" in result.output\n \n \n @pytest.mark.parametrize(\n",
+  "gold_patch": "--- a/src/click/shell_completion.py\n+++ b/src/click/shell_completion.py\n@@ -239,7 +239,11 @@\n         By default this provides ``complete_func``, ``complete_var``,\n         and ``prog_name``.\n         \"\"\"\n-        raise NotImplementedError\n+        return {\n+            \"complete_func\": self.func_name,\n+            \"complete_var\": self.complete_var,\n+            \"prog_name\": self.prog_name,\n+        }\n \n     def source(self) -> str:\n         \"\"\"Produce the shell script that defines the completion\n",
+  "test_patch": "--- a/tests/test_shell_completion.py\n+++ b/tests/test_shell_completion.py\n@@ -295,6 +295,12 @@\n     )\n \n \n+@pytest.mark.parametrize(\"shell\", [\"bash\", \"zsh\", \"fish\"])\n+@pytest.mark.usefixtures(\"_patch_for_completion\")\n+def test_full_source(runner, shell):\n+    cli = Group(\"cli\", commands=[Command(\"a\"), Command(\"b\")])\n+    result = runner.invoke(cli, env={\"_CLI_COMPLETE\": f\"{shell}_source\"})\n+    assert f\"_CLI_COMPLETE={shell}_complete\" in result.output\n \n \n @pytest.mark.parametrize(\n",
+  "verification": null
+}

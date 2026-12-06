@@ -1,0 +1,34 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________ test_truncating_docstring_no_help _______________________
+
+runner = <click.testing.CliRunner object at 0x101d06560>
+
+    def test_truncating_docstring_no_help(runner):
+        @click.command()
+        @click.pass_context
+        def cli(ctx):
+            """
+            \f
+    
+            This text should be truncated.
+            """
+    
+        result = runner.invoke(cli, ["--help"], terminal_width=60)
+        assert not result.exception
+>       assert result.output.splitlines() == [
+            "Usage: cli [OPTIONS]",
+            "",
+            "Options:",
+            "  --help  Show this message and exit.",
+        ]
+E       AssertionError: assert ['Usage: cli ...ge and exit.'] == ['Usage: cli ...ge and exit.']
+E         
+E         At index 2 diff: '' != 'Options:'
+E         Left contains 2 more items, first extra item: 'Options:'
+E         Use -v to get more diff
+
+tests/test_formatting.py:311: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_formatting.py::test_truncating_docstring_no_help - Assertio...
+1 failed in 0.05s

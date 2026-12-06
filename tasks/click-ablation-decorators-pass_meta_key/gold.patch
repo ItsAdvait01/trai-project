@@ -1,0 +1,27 @@
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -110,7 +110,23 @@
+ 
+     .. versionadded:: 8.0
+     """
+-    raise NotImplementedError
++
++    def decorator(f: "t.Callable[te.Concatenate[t.Any, P], R]") -> "t.Callable[P, R]":
++        def new_func(*args: "P.args", **kwargs: "P.kwargs") -> R:
++            ctx = get_current_context()
++            obj = ctx.meta[key]
++            return ctx.invoke(f, obj, *args, **kwargs)
++
++        return update_wrapper(new_func, f)
++
++    if doc_description is None:
++        doc_description = f"the {key!r} key from :attr:`click.Context.meta`"
++
++    decorator.__doc__ = (
++        f"Decorator that passes {doc_description} as the first argument"
++        " to the decorated function."
++    )
++    return decorator
+ 
+ 
+ CmdType = t.TypeVar("CmdType", bound=Command)

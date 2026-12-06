@@ -1,0 +1,49 @@
+--- a/tests/test_arguments.py
++++ b/tests/test_arguments.py
+@@ -342,6 +342,23 @@
+         click.Argument(["a"], nargs=2, default=value)
+ 
+ 
++def test_subcommand_help(runner):
++    @click.group()
++    @click.argument("name")
++    @click.argument("val")
++    @click.option("--opt")
++    @click.pass_context
++    def cli(ctx, name, val, opt):
++        ctx.obj = dict(name=name, val=val)
++
++    @cli.command()
++    @click.pass_obj
++    def cmd(obj):
++        click.echo(f"CMD for {obj['name']} with value {obj['val']}")
++
++    result = runner.invoke(cli, ["foo", "bar", "cmd", "--help"])
++    assert not result.exception
++    assert "Usage: cli NAME VAL cmd [OPTIONS]" in result.output
+ 
+ 
+ def test_nested_subcommand_help(runner):
+--- a/tests/test_context.py
++++ b/tests/test_context.py
+@@ -200,6 +200,20 @@
+     assert rv == [42]
+ 
+ 
++def test_pass_obj(runner):
++    @click.group()
++    @click.pass_context
++    def cli(ctx):
++        ctx.obj = "test"
++
++    @cli.command()
++    @click.pass_obj
++    def test(obj):
++        click.echo(obj)
++
++    result = runner.invoke(cli, ["test"])
++    assert not result.exception
++    assert result.output == "test\n"
+ 
+ 
+ def test_close_before_pop(runner):

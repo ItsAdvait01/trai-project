@@ -1,0 +1,164 @@
+FFFF.F                                                                   [100%]
+=================================== FAILURES ===================================
+________________________________ test_file_args ________________________________
+
+runner = <click.testing.CliRunner object at 0x1032c6740>
+
+    def test_file_args(runner):
+        @click.command()
+        @click.argument("input", type=click.File("rb"))
+        @click.argument("output", type=click.File("wb"))
+        def inout(input, output):
+            while True:
+                chunk = input.read(1024)
+                if not chunk:
+                    break
+                output.write(chunk)
+    
+        with runner.isolated_filesystem():
+            result = runner.invoke(inout, ["-", "hello.txt"], input="Hey!")
+            assert result.output == ""
+>           assert result.exit_code == 0
+E           assert 1 == 0
+E            +  where 1 = <Result NotImplementedError()>.exit_code
+
+tests/test_arguments.py:118: AssertionError
+______________________________ test_file_atomics _______________________________
+
+runner = <click.testing.CliRunner object at 0x1033436d0>
+
+    def test_file_atomics(runner):
+        @click.command()
+        @click.argument("output", type=click.File("wb", atomic=True))
+        def inout(output):
+            output.write(b"Foo bar baz\n")
+            output.flush()
+            with open(output.name, "rb") as f:
+                old_content = f.read()
+                assert old_content == b"OLD\n"
+    
+        with runner.isolated_filesystem():
+            with open("foo.txt", "wb") as f:
+                f.write(b"OLD\n")
+>           result = runner.invoke(inout, ["foo.txt"], input="Hey!", catch_exceptions=False)
+
+tests/test_arguments.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpoaqd0j_7/checkout/src/click/testing.py:412: in invoke
+    return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpoaqd0j_7/checkout/src/click/core.py:1081: in main
+    with self.make_context(prog_name, args, **extra) as ctx:
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpoaqd0j_7/checkout/src/click/core.py:475: in __exit__
+    self.close()
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpoaqd0j_7/checkout/src/click/core.py:604: in close
+    self._exit_stack.close()
+/Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py:584: in close
+    self.__exit__(None, None, None)
+/Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py:576: in __exit__
+    raise exc_details[1]
+/Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py:561: in __exit__
+    if cb(*exc_details):
+/Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/contextlib.py:449: in _exit_wrapper
+    callback(*args, **kwds)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_io.BufferedWriter name=12>
+
+    def close_intelligently(self) -> None:
+        """This function only closes the file if it was opened by the lazy
+        file wrapper.  For instance this will never close stdin.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpoaqd0j_7/checkout/src/click/utils.py:175: NotImplementedError
+_____________________________ test_file_lazy_mode ______________________________
+
+runner = <click.testing.CliRunner object at 0x1032aa8c0>
+
+    def test_file_lazy_mode(runner):
+        do_io = False
+    
+        @click.command()
+        @click.option("--file", type=click.File("w"))
+        def input(file):
+            if do_io:
+                file.write("Hello World!\n")
+    
+        @click.command()
+        @click.option("--file", type=click.File("r"))
+        def output(file):
+            pass
+    
+        with runner.isolated_filesystem():
+            os.mkdir("example.txt")
+    
+            do_io = True
+            result_in = runner.invoke(input, ["--file=example.txt"])
+            assert result_in.exit_code == 1
+    
+            do_io = False
+            result_in = runner.invoke(input, ["--file=example.txt"])
+>           assert result_in.exit_code == 0
+E           assert 1 == 0
+E            +  where 1 = <Result NotImplementedError()>.exit_code
+
+tests/test_basic.py:301: AssertionError
+_______________________________ test_file_option _______________________________
+
+runner = <click.testing.CliRunner object at 0x103084e50>
+
+    def test_file_option(runner):
+        @click.command()
+        @click.option("--file", type=click.File("w"))
+        def input(file):
+            file.write("Hello World!\n")
+    
+        @click.command()
+        @click.option("--file", type=click.File("r"))
+        def output(file):
+            click.echo(file.read())
+    
+        with runner.isolated_filesystem():
+            result_in = runner.invoke(input, ["--file=example.txt"])
+            result_out = runner.invoke(output, ["--file=example.txt"])
+    
+>       assert not result_in.exception
+E       assert not NotImplementedError()
+E        +  where NotImplementedError() = <Result NotImplementedError()>.exception
+
+tests/test_basic.py:272: AssertionError
+______________________________ test_iter_lazyfile ______________________________
+
+tmpdir = local('/private/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/pytest-of-satyawanambre/pytest-19/test_iter_lazyfile0')
+
+    def test_iter_lazyfile(tmpdir):
+        expected = list(map(str, range(10)))
+        p = tmpdir.mkdir("testdir").join("testfile")
+        p.write("\n".join(expected))
+        with p.open() as f:
+>           with click.utils.LazyFile(f.name) as lf:
+
+tests/test_utils.py:438: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpoaqd0j_7/checkout/src/click/utils.py:186: in __exit__
+    self.close_intelligently()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_io.TextIOWrapper name='/private/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/pytest-of-satyawanambre/pytest-19/test_iter_lazyfile0/testdir/testfile' mode='r' encoding='UTF-8'>
+
+    def close_intelligently(self) -> None:
+        """This function only closes the file if it was opened by the lazy
+        file wrapper.  For instance this will never close stdin.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmpoaqd0j_7/checkout/src/click/utils.py:175: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_arguments.py::test_file_args - assert 1 == 0
+FAILED tests/test_arguments.py::test_file_atomics - NotImplementedError
+FAILED tests/test_basic.py::test_file_lazy_mode - assert 1 == 0
+FAILED tests/test_basic.py::test_file_option - assert not NotImplementedError()
+FAILED tests/test_utils.py::test_iter_lazyfile - NotImplementedError
+5 failed, 1 passed in 0.34s

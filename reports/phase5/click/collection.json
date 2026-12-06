@@ -1,0 +1,82 @@
+[
+  {
+    "task": "click-timemachine-bf1e8be90c46",
+    "index": 1
+  },
+  {
+    "task": "click-timemachine-ecb99836a443",
+    "index": 2
+  },
+  {
+    "task": "click-timemachine-b36e3ede781b",
+    "index": 3
+  },
+  {
+    "task": "click-timemachine-7ed114f89a59",
+    "index": 4
+  },
+  {
+    "task": "click-timemachine-589ca314ae8d",
+    "index": 6
+  },
+  {
+    "task": "click-ablation-core-context-forward",
+    "seed": 0
+  },
+  {
+    "task": "click-ablation-core-basecommand-to_info_dict",
+    "seed": 1
+  },
+  {
+    "task": "click-ablation-types-paramtype-shell_complete",
+    "seed": 2
+  },
+  {
+    "task": "click-ablation-shell_completion-shellcomplete-source_vars",
+    "seed": 3
+  },
+  {
+    "task": "click-ablation-decorators-pass_meta_key",
+    "seed": 6
+  },
+  {
+    "task": "click-ablation-core-parameter-to_info_dict",
+    "seed": 10
+  },
+  {
+    "task": "click-ablation-termui-pause",
+    "seed": 11
+  },
+  {
+    "task": "click-ablation-utils-get_binary_stream",
+    "seed": 12
+  },
+  {
+    "task": "click-ablation-termui-confirm",
+    "seed": 13
+  },
+  {
+    "task": "click-ablation-shell_completion-shellcomplete-source",
+    "seed": 14
+  },
+  {
+    "task": "click-ablation-shell_completion-shellcomplete-func_name",
+    "seed": 15
+  },
+  {
+    "task": "click-ablation-types-paramtype-split_envvar_value",
+    "seed": 17
+  },
+  {
+    "task": "click-ablation-core-context-ensure_object",
+    "seed": 18
+  },
+  {
+    "task": "click-ablation-shell_completion-shellcomplete-complete",
+    "seed": 19
+  },
+  {
+    "task": "click-ablation-decorators-pass_obj",
+    "seed": 29
+  }
+]

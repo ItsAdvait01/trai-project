@@ -1,0 +1,3 @@
+tests/test_shell_completion.py::test_full_source[bash]
+tests/test_shell_completion.py::test_full_source[fish]
+tests/test_shell_completion.py::test_full_source[zsh]

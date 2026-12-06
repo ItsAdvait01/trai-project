@@ -1,0 +1,11 @@
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -251,7 +251,7 @@
+         :attr:`source_template` with the dict returned by
+         :meth:`source_vars`.
+         """
+-        raise NotImplementedError
++        return self.source_template % self.source_vars()
+ 
+     def get_completion_args(self) -> t.Tuple[t.List[str], str]:
+         """Use the env vars defined by the shell script to return a

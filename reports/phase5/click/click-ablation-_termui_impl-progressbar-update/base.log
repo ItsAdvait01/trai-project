@@ -1,0 +1,189 @@
+F.FFFF                                                                   [100%]
+=================================== FAILURES ===================================
+______________________ test_progress_bar_update_min_steps ______________________
+
+runner = <click.testing.CliRunner object at 0x10713eb30>
+
+    def test_progress_bar_update_min_steps(runner):
+        bar = _create_progress(update_min_steps=5)
+>       bar.update(3)
+
+tests/test_termui.py:321: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <click._termui_impl.ProgressBar object at 0x10713e710>, n_steps = 3
+current_item = None
+
+    def update(self, n_steps: int, current_item: t.Optional[V] = None) -> None:
+        """Update the progress bar by advancing a specified number of
+        steps, and optionally set the ``current_item`` for this new
+        position.
+    
+        :param n_steps: Number of steps to advance.
+        :param current_item: Optional item to set as ``current_item``
+            for the updated position.
+    
+        .. versionchanged:: 8.0
+            Added the ``current_item`` optional parameter.
+    
+        .. versionchanged:: 8.0
+            Only render when the number of steps meets the
+            ``update_min_steps`` threshold.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmplwgbi0eo/checkout/src/click/_termui_impl.py:313: NotImplementedError
+_________________________ test_progressbar_length_hint _________________________
+
+runner = <click.testing.CliRunner object at 0x10711fa90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10711fb80>
+
+    def test_progressbar_length_hint(runner, monkeypatch):
+        class Hinted:
+            def __init__(self, n):
+                self.items = list(range(n))
+    
+            def __length_hint__(self):
+                return len(self.items)
+    
+            def __iter__(self):
+                return self
+    
+            def __next__(self):
+                if self.items:
+                    return self.items.pop()
+                else:
+                    raise StopIteration
+    
+            next = __next__
+    
+        @click.command()
+        def cli():
+            with click.progressbar(Hinted(10), label="test") as progress:
+                for _ in progress:
+                    pass
+    
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda _: True)
+        result = runner.invoke(cli, [])
+>       assert result.exception is None
+E       assert NotImplementedError() is None
+E        +  where NotImplementedError() = <Result NotImplementedError()>.exception
+
+tests/test_termui.py:71: AssertionError
+______________________ test_progressbar_strip_regression _______________________
+
+runner = <click.testing.CliRunner object at 0x106aae050>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106aadcc0>
+
+    def test_progressbar_strip_regression(runner, monkeypatch):
+        label = "    padded line"
+    
+        @click.command()
+        def cli():
+            with _create_progress(label=label) as progress:
+                for _ in progress:
+                    pass
+    
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda _: True)
+        assert (
+            label
+>           in runner.invoke(cli, [], standalone_mode=False, catch_exceptions=False).output
+        )
+
+tests/test_termui.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmplwgbi0eo/checkout/src/click/testing.py:412: in invoke
+    return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmplwgbi0eo/checkout/src/click/core.py:1082: in main
+    rv = self.invoke(ctx)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmplwgbi0eo/checkout/src/click/core.py:1443: in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmplwgbi0eo/checkout/src/click/core.py:788: in invoke
+    return __callback(*args, **kwargs)
+tests/test_termui.py:34: in cli
+    for _ in progress:
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmplwgbi0eo/checkout/src/click/_termui_impl.py:348: in generator
+    self.update(1)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <click._termui_impl.ProgressBar object at 0x106aae590>, n_steps = 1
+current_item = None
+
+    def update(self, n_steps: int, current_item: t.Optional[V] = None) -> None:
+        """Update the progress bar by advancing a specified number of
+        steps, and optionally set the ``current_item`` for this new
+        position.
+    
+        :param n_steps: Number of steps to advance.
+        :param current_item: Optional item to set as ``current_item``
+            for the updated position.
+    
+        .. versionchanged:: 8.0
+            Added the ``current_item`` optional parameter.
+    
+        .. versionchanged:: 8.0
+            Only render when the number of steps meets the
+            ``update_min_steps`` threshold.
+        """
+>       raise NotImplementedError
+E       NotImplementedError
+
+/var/folders/jt/jc5y3rp52bn15xhcnsk0t1jh0000gn/T/tmplwgbi0eo/checkout/src/click/_termui_impl.py:313: NotImplementedError
+___________________________ test_progressbar_update ____________________________
+
+runner = <click.testing.CliRunner object at 0x10713de40>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10713e770>
+
+    def test_progressbar_update(runner, monkeypatch):
+        fake_clock = FakeClock()
+    
+        @click.command()
+        def cli():
+            with click.progressbar(range(4)) as progress:
+                for _ in progress:
+                    fake_clock.advance_time()
+                    print("")
+    
+        monkeypatch.setattr(time, "time", fake_clock.time)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda _: True)
+        output = runner.invoke(cli, []).output
+    
+        lines = [line for line in output.split("\n") if "[" in line]
+    
+        assert "  0%" in lines[0]
+>       assert " 25%  00:00:03" in lines[1]
+E       AssertionError: assert ' 25%  00:00:03' in '\x1b[?25h'
+
+tests/test_termui.py:277: AssertionError
+_________________ test_progressbar_update_with_item_show_func __________________
+
+runner = <click.testing.CliRunner object at 0x106a811b0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106a81450>
+
+    def test_progressbar_update_with_item_show_func(runner, monkeypatch):
+        @click.command()
+        def cli():
+            with click.progressbar(
+                length=6, item_show_func=lambda x: f"Custom {x}"
+            ) as progress:
+                while not progress.finished:
+                    progress.update(2, progress.pos)
+                    click.echo()
+    
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda _: True)
+        output = runner.invoke(cli, []).output
+    
+        lines = [line for line in output.split("\n") if "[" in line]
+    
+>       assert "Custom 0" in lines[0]
+E       AssertionError: assert 'Custom 0' in '\r  [------------------------------------]    0%  Custom None\x1b[?25h'
+
+tests/test_termui.py:314: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_termui.py::test_progress_bar_update_min_steps - NotImplemen...
+FAILED tests/test_termui.py::test_progressbar_length_hint - assert NotImpleme...
+FAILED tests/test_termui.py::test_progressbar_strip_regression - NotImplement...
+FAILED tests/test_termui.py::test_progressbar_update - AssertionError: assert...
+FAILED tests/test_termui.py::test_progressbar_update_with_item_show_func - As...
+5 failed, 1 passed in 0.19s

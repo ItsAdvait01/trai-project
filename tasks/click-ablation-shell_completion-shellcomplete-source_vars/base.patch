@@ -1,0 +1,30 @@
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -239,11 +239,7 @@
+         By default this provides ``complete_func``, ``complete_var``,
+         and ``prog_name``.
+         """
+-        return {
+-            "complete_func": self.func_name,
+-            "complete_var": self.complete_var,
+-            "prog_name": self.prog_name,
+-        }
++        raise NotImplementedError
+ 
+     def source(self) -> str:
+         """Produce the shell script that defines the completion
+--- a/tests/test_shell_completion.py
++++ b/tests/test_shell_completion.py
+@@ -295,12 +295,6 @@
+     )
+ 
+ 
+-@pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
+-@pytest.mark.usefixtures("_patch_for_completion")
+-def test_full_source(runner, shell):
+-    cli = Group("cli", commands=[Command("a"), Command("b")])
+-    result = runner.invoke(cli, env={"_CLI_COMPLETE": f"{shell}_source"})
+-    assert f"_CLI_COMPLETE={shell}_complete" in result.output
+ 
+ 
+ @pytest.mark.parametrize(

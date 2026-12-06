@@ -1,0 +1,2 @@
+tests/test_context.py::test_ensure_context_objects
+tests/test_context.py::test_get_context_objects

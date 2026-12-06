@@ -1,0 +1,46 @@
+FAIL src/__tests__/string.test.ts
+  ✕ more email validations (12 ms)
+  ○ skipped passing validations
+  ○ skipped failing validations
+  ○ skipped email validations
+  ○ skipped url validations
+  ○ skipped url error overrides
+  ○ skipped emoji validations
+  ○ skipped uuid
+  ○ skipped bad uuid
+  ○ skipped cuid
+  ○ skipped cuid2
+  ○ skipped ulid
+  ○ skipped regex
+  ○ skipped regexp error message
+  ○ skipped regex lastIndex reset
+  ○ skipped checks getters
+  ○ skipped min max getters
+  ○ skipped trim
+  ○ skipped lowerCase
+  ○ skipped datetime
+  ○ skipped datetime parsing
+  ○ skipped IP validation
+
+  ● more email validations
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      123 |   expect(
+      124 |     validEmails.every((email) => emailSchema.safeParse(email).success)
+    > 125 |   ).toBe(true);
+          |     ^
+      126 |   expect(
+      127 |     invalidEmails.every(
+      128 |       (email) => emailSchema.safeParse(email).success === false
+
+      at Object.<anonymous> (src/__tests__/string.test.ts:125:5)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 21 skipped, 22 total
+Snapshots:   0 total
+Time:        3.641 s
+Ran all test suites within paths "src/__tests__/string.test.ts".
