@@ -153,12 +153,20 @@ class TimeMachineCandidateGenerator:
         self.min_lines = min_lines
         self.max_lines = max_lines
 
+    @staticmethod
+    def _is_test(path: str, prefixes: tuple[str, ...]) -> bool:
+        name = Path(path).name
+        return path.startswith(prefixes) and (
+            name.startswith("test_") and name.endswith(".py")
+            or name.endswith((".test.ts", ".test.tsx", ".spec.ts", ".spec.tsx", ".test.js", ".spec.js"))
+        )
+
     def generate_candidate(
         self, *, mode: GenerationMode, repo_config: RepoConfig
     ) -> CandidatePatches:
         root = Path(repo_config.repo_path).resolve()
         log_proc = subprocess.run(
-            ["git", "-C", str(root), "log", "--no-merges", "--format=%H %s", "-n", "100"],
+            ["git", "-C", str(root), "log", "--no-merges", "--format=%H %s", "-n", "100", repo_config.base_commit],
             capture_output=True,
             text=True,
             check=True,
@@ -187,10 +195,12 @@ class TimeMachineCandidateGenerator:
                 if add_s == "-" or del_s == "-":
                     continue
                 total_changed += int(add_s) + int(del_s)
-                if fpath.startswith(src_prefixes) and fpath.endswith(".py"):
-                    has_src = True
-                if fpath.startswith(test_prefixes) and Path(fpath).name.startswith("test_"):
+                is_test = self._is_test(fpath, test_prefixes)
+                suffixes = (".ts", ".tsx", ".js", ".jsx") if repo_config.language == "typescript" else (".py",)
+                if is_test:
                     has_test = True
+                elif fpath.startswith(src_prefixes) and fpath.endswith(suffixes):
+                    has_src = True
 
             if has_src and has_test and self.min_lines <= total_changed <= self.max_lines:
                 parent_proc = subprocess.run(
@@ -253,7 +263,7 @@ class TimeMachineCandidateGenerator:
             first_line = sec.splitlines()[0]
             tokens = first_line.split()
             rel = tokens[-1][2:] if len(tokens) >= 4 and tokens[-1].startswith("b/") else ""
-            if rel.startswith(test_prefixes) and Path(rel).name.startswith("test_"):
+            if TimeMachineCandidateGenerator._is_test(rel, test_prefixes):
                 test_sections.append(sec)
             elif rel.startswith(src_prefixes):
                 gold_sections.append(sec)
