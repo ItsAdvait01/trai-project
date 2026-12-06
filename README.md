@@ -46,3 +46,29 @@ npm install --prefix repositories/phase5-js --no-audit --no-fund jest@29.7.0 ts-
 ```
 
 The proof extracts the TypeScript implementation and Jest test changes from commit `15de22a3ba6144c7d8d2276e8e56174bcdfa7225`. It starts from the parent commit, tests the npm source tree, then runs the full Jest suite. Logs are in `reports/phase5/zod/`. Member 1's verifier needs a TypeScript runner and mutation auditor to sign off on this bundle.
+
+## End-to-End Operational Workflows (`src/e2e_workflows/`)
+
+### Workflow 1: Task Generation & Verification Flow (`src/e2e_workflows/workflow1.py`)
+- **Select Mode & Repo**: Supports `ablation`, `timemachine`, and `rulemixer` modes and presets for `pallets/click` and `colinhacks/zod`.
+- **Generate Candidate**: Produces `(base.patch, gold.patch, test.patch)` via `TriModeCandidateGenerator`, `LLMCandidateGenerator`, or `StaticCandidateGenerator`.
+- **Synthesize & Scrub Spec**: AST + regex extraction (`SymbolExtractor`, `LeakageChecker`, `SpecSynthesizer`) ensures zero private symbol leakage.
+- **Gates 1–4**:
+  - Gate 1 (`Base + test.patch`): Must fail, else discard (`GATE1_TRIVIAL_OR_BROKEN_TEST`).
+  - Gate 2 (`Gold + test.patch`): Must pass, else discard (`GATE2_UNSOLVABLE_TASK`).
+  - Gate 3 (`Gold + Full Suite`): Must pass, else discard (`GATE3_BREAKS_EXISTING_CODE`).
+  - Gate 4 (`mutmut` Audit `>= 80%`): Optional test-hardening retry loop or discard (`GATE4_WEAK_TESTS`).
+- **Commit Immutable `TaskBundle`**: Atomically writes `manifest.json`, `verification.json`, `audit_report.json`, `problem_statement.md`, `base.patch`, `gold.patch`, and `test.patch` with SHA-256 checksums and read-only permissions.
+
+### Workflow 2: AI Model Evaluation Flow (`src/e2e_workflows/workflow2.py`)
+- **Load Verified `TaskBundle`**: Verifies manifest immutability, SHA-256 checksums, and Gate 1–4 proof.
+- **Mount Base Repo in Read-Only Context**: Checks out `base_commit + base.patch` without `.git` metadata and builds the repository file tree.
+- **Prompt Target AI Model**: Supports `GeminiProvider`, `OpenAICompatibleProvider`, and `MockLLMProvider`.
+- **Extract Unified Diff**: Malformed diffs log `PATCH_ERROR` (`INVALID_DIFF`).
+- **Evaluate in Fresh Container/Workspace**: Applies AI diff + `test.patch` and logs `FEATURE_FAIL` (`HAPPY_PATH_ONLY`), `REGRESSION_FAIL` (`REGRESSION_BREAK`), `TIMEOUT`, or `VERIFIED_PASS` to `eval_logs/<run_id>.jsonl`.
+
+### Running the Workflow Test Suite
+
+```bash
+python -m unittest discover -s tests -v
+```
