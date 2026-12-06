@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import difflib
+import itertools
 import random
 import shutil
 import subprocess
@@ -86,7 +87,6 @@ class AblationCandidateGenerator:
 
         fpath, rel, fn_node, orig_source = rng.choice(candidates)
         lines = orig_source.splitlines(keepends=True)
-        # Keep signature + optional docstring, replace body with NotImplementedError stub
         body_start_idx = fn_node.body[0].lineno - 1
         if (
             isinstance(fn_node.body[0], ast.Expr)
@@ -106,7 +106,6 @@ class AblationCandidateGenerator:
         base_patch = _unified_diff(rel, orig_source, ablated_source)
         gold_patch = _unified_diff(rel, ablated_source, orig_source)
 
-        # Synthesize a regression test patch if tests don't already cover or as explicit task test
         test_rel = f"tests/test_ablation_{fn_node.name}.py"
         module_import = rel[:-3].replace("/", ".")
         test_code = (
@@ -252,7 +251,6 @@ class TimeMachineCandidateGenerator:
         test_sections: list[str] = []
         for sec in sections:
             first_line = sec.splitlines()[0]
-            # Format: diff --git a/path b/path
             tokens = first_line.split()
             rel = tokens[-1][2:] if len(tokens) >= 4 and tokens[-1].startswith("b/") else ""
             if rel.startswith(test_prefixes) and Path(rel).name.startswith("test_"):
@@ -264,113 +262,523 @@ class TimeMachineCandidateGenerator:
 
 
 class RuleMixerCandidateGenerator:
-    """Engine 3: Parametric Rule-Mixer DSL (Blueprint Section 2.3 C)."""
+    """Engine 3: Parametric Rule-Mixer DSL (Blueprint Section 2.3 C).
+
+    Supports both Python (`pytest` + `hypothesis`) and TypeScript (`jest`) targets,
+    generating distinct implementations/tests per seed with a collectable `base.patch` stub.
+    """
 
     CONSTRAINTS = (
-        "mutually_exclusive_flags",  # Constraint A: --json vs --csv
-        "conditional_requirement",   # Constraint B: --ssl-cert requires --ssl-key
-        "cascading_fallback",        # Constraint C: CLI Flag > Env Var > Config Dict > Default
-        "boundary_coercion",         # Constraint D: range-bounded integer lists
+        "mutually_exclusive_flags",
+        "conditional_requirement",
+        "cascading_fallback",
+        "boundary_coercion",
     )
 
-    def __init__(self, *, seed: int = 42, target_module_rel: str = "src/click/rule_constraints.py") -> None:
+    _MUTEX_PAIRS = (
+        ("json_flag", "csv_flag", "--json", "--csv"),
+        ("verbose", "quiet", "--verbose", "--quiet"),
+        ("yaml_flag", "toml_flag", "--yaml", "--toml"),
+        ("dry_run", "force", "--dry-run", "--force"),
+        ("stdin_mode", "file_mode", "--stdin", "--file"),
+    )
+    _CONDITIONAL_PAIRS = (
+        ("ssl_cert", "ssl_key", "--ssl-cert", "--ssl-key"),
+        ("auth_token", "auth_user", "--auth-token", "--auth-user"),
+        ("proxy_host", "proxy_port", "--proxy-host", "--proxy-port"),
+        ("output_file", "output_format", "--output-file", "--output-format"),
+    )
+    _FALLBACK_SPECS = (
+        ("timeout", 30),
+        ("retries", 3),
+        ("max_workers", 4),
+        ("batch_size", 100),
+    )
+    _BOUNDARY_SPECS = (
+        ("ports", 1, 65535),
+        ("percent", 0, 100),
+        ("priority", 1, 10),
+        ("ttl", 60, 86400),
+    )
+
+    def __init__(self, *, seed: int = 0) -> None:
         self.seed = seed
-        self.target_module_rel = target_module_rel
+
+    def _select_spec(self, seed: int) -> dict[str, object]:
+        """Deterministically map `seed` to a distinct constraint combination & parameters."""
+        # All 2- and 3-element subsets of CONSTRAINTS (10 distinct rule combinations)
+        subsets = list(itertools.combinations(self.CONSTRAINTS, 2)) + list(
+            itertools.combinations(self.CONSTRAINTS, 3)
+        )
+        rng = random.Random(seed)
+        # Ensure consecutive seeds walk distinct subsets + parameterizations
+        selected = subsets[seed % len(subsets)]
+        mutex = self._MUTEX_PAIRS[(seed + rng.randrange(len(self._MUTEX_PAIRS))) % len(self._MUTEX_PAIRS)]
+        cond = self._CONDITIONAL_PAIRS[(seed // len(subsets) + rng.randrange(len(self._CONDITIONAL_PAIRS))) % len(self._CONDITIONAL_PAIRS)]
+        fallback = self._FALLBACK_SPECS[(seed + 1) % len(self._FALLBACK_SPECS)]
+        boundary = self._BOUNDARY_SPECS[(seed * 3 + 1) % len(self._BOUNDARY_SPECS)]
+        return {
+            "seed": seed,
+            "selected": selected,
+            "mutex": mutex,
+            "cond": cond,
+            "fallback": fallback,
+            "boundary": boundary,
+        }
 
     def generate_candidate(
         self, *, mode: GenerationMode, repo_config: RepoConfig
     ) -> CandidatePatches:
-        rng = random.Random(self.seed)
-        selected = rng.sample(self.CONSTRAINTS, k=2)
-        root = Path(repo_config.repo_path).resolve()
-        target_rel = self._pick_module_path(repo_config)
-        target_abs = root / target_rel
-        existing_text = target_abs.read_text(encoding="utf-8") if target_abs.exists() else ""
+        spec = self._select_spec(self.seed)
+        if repo_config.language.lower() == "typescript":
+            return self._generate_typescript(repo_config, spec)
+        return self._generate_python(repo_config, spec)
 
-        impl_block = (
-            "\n\n"
-            "def validate_cli_constraints(\n"
-            "    *, json_flag: bool = False, csv_flag: bool = False,\n"
-            "    ssl_cert: str | None = None, ssl_key: str | None = None,\n"
-            "    cli_timeout: int | None = None, env_timeout: str | None = None,\n"
-            "    config_timeout: int | None = None, ports: list[str | int] | None = None,\n"
-            ") -> dict[str, object]:\n"
-            "    if json_flag and csv_flag:\n"
-            '        raise ValueError("Mutually exclusive options: --json and --csv")\n'
-            "    if ssl_cert and not ssl_key:\n"
-            '        raise ValueError("--ssl-cert requires --ssl-key")\n'
-            "    resolved_timeout = 30\n"
-            "    if cli_timeout is not None:\n"
-            "        resolved_timeout = int(cli_timeout)\n"
-            "    elif env_timeout is not None:\n"
-            "        resolved_timeout = int(env_timeout)\n"
-            "    elif config_timeout is not None:\n"
-            "        resolved_timeout = int(config_timeout)\n"
-            "    coerced_ports: list[int] = []\n"
-            "    for p in ports or []:\n"
-            "        val = int(p)\n"
-            "        if not (1 <= val <= 65535):\n"
-            '            raise ValueError(f"Port out of range: {val}")\n'
-            "        coerced_ports.append(val)\n"
-            '    return {"timeout": resolved_timeout, "ports": coerced_ports}\n'
+    def _generate_python(
+        self, repo_config: RepoConfig, spec: dict[str, object]
+    ) -> CandidatePatches:
+        seed = int(spec["seed"])  # type: ignore[arg-type]
+        selected: tuple[str, ...] = spec["selected"]  # type: ignore[assignment]
+        m_a, m_b, m_cli_a, m_cli_b = spec["mutex"]  # type: ignore[misc]
+        c_req, c_dep, c_cli_req, c_cli_dep = spec["cond"]  # type: ignore[misc]
+        fb_name, fb_default = spec["fallback"]  # type: ignore[misc]
+        bd_name, bd_min, bd_max = spec["boundary"]  # type: ignore[misc]
+
+        root_prefix = (
+            repo_config.source_roots[0].rstrip("/") if repo_config.source_roots else "src"
         )
-        new_text = (existing_text.rstrip() + impl_block).lstrip("\n") + "\n"
-        gold_patch = _unified_diff(
-            target_rel, existing_text, new_text, is_new=not target_abs.exists()
+        target_rel = f"{root_prefix}/rule_constraints_{seed}.py"
+        fn_name = f"validate_cli_rules_{seed}"
+
+        params: list[str] = []
+        base_ret: list[str] = []
+        gold_body: list[str] = []
+        gold_ret: list[str] = []
+        gold_defaults_ret: list[str] = []
+        spec_lines: list[str] = []
+
+        if "mutually_exclusive_flags" in selected:
+            params.extend([f"{m_a}: bool = False", f"{m_b}: bool = False"])
+            gold_body.extend(
+                [
+                    f"    if {m_a} and {m_b}:",
+                    f'        raise ValueError("Mutually exclusive options: {m_cli_a} and {m_cli_b}")',
+                ]
+            )
+            gold_ret.append(f'"{m_a}": {m_a}, "{m_b}": {m_b}')
+            base_ret.append(f'"{m_a}": False, "{m_b}": False')
+            gold_defaults_ret.append(f'"{m_a}": False, "{m_b}": False')
+            spec_lines.append(
+                f"- Mutually exclusive `{m_cli_a}` (`{m_a}`) and `{m_cli_b}` (`{m_b}`): raise `ValueError` if both are truthy."
+            )
+
+        if "conditional_requirement" in selected:
+            params.extend([f"{c_req}: str | None = None", f"{c_dep}: str | None = None"])
+            gold_body.extend(
+                [
+                    f"    if {c_req} and not {c_dep}:",
+                    f'        raise ValueError("{c_cli_req} requires {c_cli_dep}")',
+                ]
+            )
+            gold_ret.append(f'"{c_req}": {c_req}, "{c_dep}": {c_dep}')
+            base_ret.append(f'"{c_req}": None, "{c_dep}": None')
+            gold_defaults_ret.append(f'"{c_req}": None, "{c_dep}": None')
+            spec_lines.append(
+                f"- Conditional requirement: `{c_cli_req}` (`{c_req}`) requires `{c_cli_dep}` (`{c_dep}`), otherwise raise `ValueError`."
+            )
+
+        if "cascading_fallback" in selected:
+            params.extend(
+                [
+                    f"cli_{fb_name}: int | None = None",
+                    f"env_{fb_name}: str | None = None",
+                    f"config_{fb_name}: int | None = None",
+                ]
+            )
+            gold_body.extend(
+                [
+                    f"    resolved_{fb_name} = {fb_default}",
+                    f"    if cli_{fb_name} is not None:",
+                    f"        resolved_{fb_name} = int(cli_{fb_name})",
+                    f"    elif env_{fb_name} is not None:",
+                    f"        resolved_{fb_name} = int(env_{fb_name})",
+                    f"    elif config_{fb_name} is not None:",
+                    f"        resolved_{fb_name} = int(config_{fb_name})",
+                ]
+            )
+            gold_ret.append(f'"{fb_name}": resolved_{fb_name}')
+            base_ret.append(f'"{fb_name}": None')
+            gold_defaults_ret.append(f'"{fb_name}": {fb_default}')
+            spec_lines.append(
+                f"- Cascading fallback for `{fb_name}`: `cli_{fb_name}` > `env_{fb_name}` > `config_{fb_name}` > default `{fb_default}`."
+            )
+
+        if "boundary_coercion" in selected:
+            params.append(f"{bd_name}: list[str | int] | None = None")
+            gold_body.extend(
+                [
+                    f"    coerced_{bd_name}: list[int] = []",
+                    f"    for item in {bd_name} or []:",
+                    "        val = int(item)",
+                    f"        if not ({bd_min} <= val <= {bd_max}):",
+                    f'            raise ValueError(f"{bd_name} value out of range [{bd_min}, {bd_max}]: {{val}}")',
+                    f"        coerced_{bd_name}.append(val)",
+                ]
+            )
+            gold_ret.append(f'"{bd_name}": coerced_{bd_name}')
+            base_ret.append(f'"{bd_name}": []')
+            gold_defaults_ret.append(f'"{bd_name}": []')
+            spec_lines.append(
+                f"- Boundary coercion for `{bd_name}`: coerce each element to `int` and enforce `[{bd_min}, {bd_max}]` (raise `ValueError` if out of range)."
+            )
+
+        sig_params = ", ".join(params)
+        base_source = (
+            f"def {fn_name}(*, {sig_params}) -> dict[str, object]:\n"
+            f'    """Validate parametric CLI constraints (rule set #{seed})."""\n'
+            f"    return {{{', '.join(base_ret)}}}\n"
         )
+        gold_source = (
+            f"def {fn_name}(*, {sig_params}) -> dict[str, object]:\n"
+            f'    """Validate parametric CLI constraints (rule set #{seed})."""\n'
+            + "\n".join(gold_body)
+            + f"\n    return {{{', '.join(gold_ret)}}}\n"
+        )
+
+        base_patch = _unified_diff(target_rel, "", base_source, is_new=True)
+        gold_patch = _unified_diff(target_rel, base_source, gold_source, is_new=False)
 
         module_import = target_rel[:-3].replace("/", ".")
-        test_rel = "tests/test_rule_mixer_constraints.py"
+        test_rel = f"tests/test_rule_mixer_{seed}.py"
+        test_parts = [
+            "import pytest",
+            "from hypothesis import given, settings, strategies as st",
+            f"from {module_import} import {fn_name}",
+            "",
+            f"def test_defaults_{seed}():",
+            f"    res = {fn_name}()",
+            f"    assert res == {{{', '.join(gold_defaults_ret)}}}",
+            "",
+        ]
+
+        if "mutually_exclusive_flags" in selected:
+            test_parts.extend(
+                [
+                    f"def test_mutex_{m_a}_{m_b}():",
+                    "    with pytest.raises(ValueError) as exc:",
+                    f"        {fn_name}({m_a}=True, {m_b}=True)",
+                    f'    assert str(exc.value) == "Mutually exclusive options: {m_cli_a} and {m_cli_b}"',
+                    f"    res = {fn_name}({m_a}=True, {m_b}=False)",
+                    f'    assert res["{m_a}"] is True',
+                    f'    assert res["{m_b}"] is False',
+                    f"    res2 = {fn_name}({m_a}=False, {m_b}=True)",
+                    f'    assert res2["{m_a}"] is False',
+                    f'    assert res2["{m_b}"] is True',
+                    "",
+                    "@settings(max_examples=15)",
+                    "@given(a=st.booleans(), b=st.booleans())",
+                    f"def test_prop_mutex_{m_a}_{m_b}(a, b):",
+                    "    if a and b:",
+                    f'        with pytest.raises(ValueError, match="{m_cli_b}"):',
+                    f"            {fn_name}({m_a}=a, {m_b}=b)",
+                    "    else:",
+                    f"        res = {fn_name}({m_a}=a, {m_b}=b)",
+                    f'        assert res["{m_a}"] is a and res["{m_b}"] is b',
+                    "",
+                ]
+            )
+
+        if "conditional_requirement" in selected:
+            test_parts.extend(
+                [
+                    f"def test_conditional_{c_req}_requires_{c_dep}():",
+                    "    with pytest.raises(ValueError) as exc:",
+                    f'        {fn_name}({c_req}="val", {c_dep}=None)',
+                    f'    assert str(exc.value) == "{c_cli_req} requires {c_cli_dep}"',
+                    f'    res = {fn_name}({c_req}="val", {c_dep}="dep")',
+                    f'    assert res["{c_req}"] == "val"',
+                    f'    assert res["{c_dep}"] == "dep"',
+                    f'    res_none = {fn_name}({c_req}=None, {c_dep}="dep")',
+                    f'    assert res_none["{c_req}"] is None',
+                    f'    assert res_none["{c_dep}"] == "dep"',
+                    "",
+                    "@settings(max_examples=15)",
+                    "@given(req=st.text(min_size=1, max_size=12))",
+                    f"def test_prop_conditional_{c_req}(req):",
+                    f'    with pytest.raises(ValueError, match="{c_cli_req}"):',
+                    f"        {fn_name}({c_req}=req, {c_dep}=None)",
+                    "",
+                ]
+            )
+
+        if "cascading_fallback" in selected:
+            test_parts.extend(
+                [
+                    f"def test_cascading_fallback_{fb_name}():",
+                    f"    assert {fn_name}()[\"{fb_name}\"] == {fb_default}",
+                    f'    assert {fn_name}(config_{fb_name}=77)[\"{fb_name}\"] == 77',
+                    f'    assert {fn_name}(env_{fb_name}="55", config_{fb_name}=77)[\"{fb_name}\"] == 55',
+                    f'    assert {fn_name}(cli_{fb_name}=12, env_{fb_name}="55", config_{fb_name}=77)[\"{fb_name}\"] == 12',
+                    "",
+                    "@settings(max_examples=15)",
+                    "@given(cli_v=st.integers(1, 500), env_v=st.integers(1, 500), cfg_v=st.integers(1, 500))",
+                    f"def test_prop_cascading_{fb_name}(cli_v, env_v, cfg_v):",
+                    f'    assert {fn_name}(cli_{fb_name}=cli_v, env_{fb_name}=str(env_v), config_{fb_name}=cfg_v)["{fb_name}"] == cli_v',
+                    f'    assert {fn_name}(env_{fb_name}=str(env_v), config_{fb_name}=cfg_v)["{fb_name}"] == env_v',
+                    "",
+                ]
+            )
+
+        if "boundary_coercion" in selected:
+            mid = (bd_min + bd_max) // 2
+            test_parts.extend(
+                [
+                    f"def test_boundary_coercion_{bd_name}():",
+                    f'    res = {fn_name}({bd_name}=[str({bd_min}), {mid}, {bd_max}])',
+                    f'    assert res["{bd_name}"] == [{bd_min}, {mid}, {bd_max}]',
+                    f'    with pytest.raises(ValueError, match="{bd_name} value out of range"):',
+                    f"        {fn_name}({bd_name}=[{bd_max + 1}])",
+                    f'    with pytest.raises(ValueError, match="{bd_name} value out of range"):',
+                    f"        {fn_name}({bd_name}=[{bd_min - 1}])",
+                    "",
+                    "@settings(max_examples=15)",
+                    f"@given(valid=st.integers(min_value={bd_min}, max_value={bd_max}))",
+                    f"def test_prop_boundary_valid_{bd_name}(valid):",
+                    f'    assert {fn_name}({bd_name}=[str(valid)])["{bd_name}"] == [valid]',
+                    "",
+                    "@settings(max_examples=15)",
+                    f"@given(bad=st.one_of(st.integers(max_value={bd_min - 1}), st.integers(min_value={bd_max + 1})))",
+                    f"def test_prop_boundary_invalid_{bd_name}(bad):",
+                    f'    with pytest.raises(ValueError, match="{bd_name} value out of range"):',
+                    f"        {fn_name}({bd_name}=[bad])",
+                    "",
+                ]
+            )
+
+        test_code = "\n".join(test_parts)
+        test_patch = _unified_diff(test_rel, "", test_code, is_new=True)
+
+        return CandidatePatches(
+            base_patch=base_patch,
+            gold_patch=gold_patch,
+            test_patch=test_patch,
+            candidate_summary=(
+                f"Implement `{fn_name}` ({', '.join(selected)}) in `{target_rel}`."
+            ),
+            raw_problem_statement=(
+                f"Complete `{fn_name}` in `{target_rel}` to enforce the following CLI rules:\n"
+                + "\n".join(spec_lines)
+            ),
+            category=BehavioralCategory.CLI_ARGUMENT_PARSING,
+            difficulty="hard" if len(selected) >= 3 else "medium",
+        )
+
+    def _generate_typescript(
+        self, repo_config: RepoConfig, spec: dict[str, object]
+    ) -> CandidatePatches:
+        """Generate TypeScript implementation + Jest test patch for TypeScript repos (e.g. colinhacks/zod)."""
+        seed = int(spec["seed"])  # type: ignore[arg-type]
+        selected: tuple[str, ...] = spec["selected"]  # type: ignore[assignment]
+        m_a, m_b, m_cli_a, m_cli_b = spec["mutex"]  # type: ignore[misc]
+        c_req, c_dep, c_cli_req, c_cli_dep = spec["cond"]  # type: ignore[misc]
+        fb_name, fb_default = spec["fallback"]  # type: ignore[misc]
+        bd_name, bd_min, bd_max = spec["boundary"]  # type: ignore[misc]
+
+        src_root = self._pick_ts_src_root(repo_config)
+        target_rel = f"{src_root}/ruleConstraints_{seed}.ts"
+        fn_name = f"validateSchemaRules_{seed}"
+        input_iface = f"RuleInput_{seed}"
+        output_iface = f"RuleOutput_{seed}"
+
+        iface_in: list[str] = []
+        iface_out: list[str] = []
+        base_ret: list[str] = []
+        gold_body: list[str] = []
+        gold_ret: list[str] = []
+        spec_lines: list[str] = []
+        jest_tests: list[str] = []
+
+        if "mutually_exclusive_flags" in selected:
+            iface_in.extend([f"  {m_a}?: boolean;", f"  {m_b}?: boolean;"])
+            iface_out.extend([f"  {m_a}: boolean;", f"  {m_b}: boolean;"])
+            base_ret.extend([f"    {m_a}: false,", f"    {m_b}: false,"])
+            gold_body.extend(
+                [
+                    f"  const flagA = Boolean(input.{m_a});",
+                    f"  const flagB = Boolean(input.{m_b});",
+                    "  if (flagA && flagB) {",
+                    f'    throw new Error("Mutually exclusive options: {m_cli_a} and {m_cli_b}");',
+                    "  }",
+                ]
+            )
+            gold_ret.extend([f"    {m_a}: flagA,", f"    {m_b}: flagB,"])
+            spec_lines.append(
+                f"- Mutually exclusive `{m_cli_a}` (`{m_a}`) and `{m_cli_b}` (`{m_b}`)."
+            )
+            jest_tests.extend(
+                [
+                    f'  test("rejects mutually exclusive {m_a} and {m_b}", () => {{',
+                    f"    expect(() => {fn_name}({{ {m_a}: true, {m_b}: true }})).toThrow();",
+                    f"    const ok = {fn_name}({{ {m_a}: true, {m_b}: false }});",
+                    f"    expect(ok.{m_a}).toBe(true);",
+                    f"    expect(ok.{m_b}).toBe(false);",
+                    "  });",
+                ]
+            )
+
+        if "conditional_requirement" in selected:
+            iface_in.extend([f"  {c_req}?: string;", f"  {c_dep}?: string;"])
+            iface_out.extend([f"  {c_req}?: string;", f"  {c_dep}?: string;"])
+            gold_body.extend(
+                [
+                    f"  if (input.{c_req} && !input.{c_dep}) {{",
+                    f'    throw new Error("{c_cli_req} requires {c_cli_dep}");',
+                    "  }",
+                ]
+            )
+            gold_ret.extend(
+                [
+                    f"    {c_req}: input.{c_req},",
+                    f"    {c_dep}: input.{c_dep},",
+                ]
+            )
+            spec_lines.append(
+                f"- Conditional requirement: `{c_cli_req}` (`{c_req}`) requires `{c_cli_dep}` (`{c_dep}`)."
+            )
+            jest_tests.extend(
+                [
+                    f'  test("enforces conditional {c_req} -> {c_dep}", () => {{',
+                    f'    expect(() => {fn_name}({{ {c_req}: "cert" }})).toThrow();',
+                    f'    const ok = {fn_name}({{ {c_req}: "cert", {c_dep}: "key" }});',
+                    f'    expect(ok.{c_req}).toBe("cert");',
+                    f'    expect(ok.{c_dep}).toBe("key");',
+                    "  });",
+                ]
+            )
+
+        if "cascading_fallback" in selected:
+            iface_in.extend(
+                [
+                    f"  cli_{fb_name}?: number;",
+                    f"  env_{fb_name}?: string;",
+                    f"  config_{fb_name}?: number;",
+                ]
+            )
+            iface_out.append(f"  {fb_name}: number;")
+            base_ret.append(f"    {fb_name}: -1,")
+            gold_body.extend(
+                [
+                    f"  let resolved_{fb_name} = {fb_default};",
+                    f"  if (input.cli_{fb_name} !== undefined) {{",
+                    f"    resolved_{fb_name} = Number(input.cli_{fb_name});",
+                    f"  }} else if (input.env_{fb_name} !== undefined) {{",
+                    f"    resolved_{fb_name} = Number(input.env_{fb_name});",
+                    f"  }} else if (input.config_{fb_name} !== undefined) {{",
+                    f"    resolved_{fb_name} = Number(input.config_{fb_name});",
+                    "  }",
+                ]
+            )
+            gold_ret.append(f"    {fb_name}: resolved_{fb_name},")
+            spec_lines.append(
+                f"- Cascading fallback for `{fb_name}`: `cli_{fb_name}` > `env_{fb_name}` > `config_{fb_name}` > `{fb_default}`."
+            )
+            jest_tests.extend(
+                [
+                    f'  test("applies cascading fallback for {fb_name}", () => {{',
+                    f"    expect({fn_name}({{}}).{fb_name}).toBe({fb_default});",
+                    f'    expect({fn_name}({{ env_{fb_name}: "55", config_{fb_name}: 77 }}).{fb_name}).toBe(55);',
+                    f'    expect({fn_name}({{ cli_{fb_name}: 12, env_{fb_name}: "55" }}).{fb_name}).toBe(12);',
+                    "  });",
+                ]
+            )
+
+        if "boundary_coercion" in selected:
+            iface_in.append(f"  {bd_name}?: Array<string | number>;")
+            iface_out.append(f"  {bd_name}: number[];")
+            base_ret.append(f"    {bd_name}: [],")
+            gold_body.extend(
+                [
+                    f"  const coerced_{bd_name}: number[] = [];",
+                    f"  for (const raw of input.{bd_name} ?? []) {{",
+                    "    const val = Number(raw);",
+                    f"    if (!Number.isInteger(val) || val < {bd_min} || val > {bd_max}) {{",
+                    f'      throw new Error(`{bd_name} value out of range [{bd_min}, {bd_max}]: ${{raw}}`);',
+                    "    }",
+                    f"    coerced_{bd_name}.push(val);",
+                    "  }",
+                ]
+            )
+            gold_ret.append(f"    {bd_name}: coerced_{bd_name},")
+            spec_lines.append(
+                f"- Boundary coercion for `{bd_name}` within `[{bd_min}, {bd_max}]`."
+            )
+            jest_tests.extend(
+                [
+                    f'  test("coerces and validates {bd_name} bounds", () => {{',
+                    f'    expect({fn_name}({{ {bd_name}: ["{bd_min}", {bd_max}] }}).{bd_name}).toEqual([{bd_min}, {bd_max}]);',
+                    f"    expect(() => {fn_name}({{ {bd_name}: [{bd_max + 1}] }})).toThrow();",
+                    "  });",
+                ]
+            )
+
+        iface_block = (
+            f"export interface {input_iface} {{\n"
+            + "\n".join(iface_in)
+            + "\n}\n\n"
+            + f"export interface {output_iface} {{\n"
+            + "\n".join(iface_out)
+            + "\n}\n\n"
+        )
+        base_source = (
+            iface_block
+            + f"export function {fn_name}(input: {input_iface}): {output_iface} {{\n"
+            + "  return {\n"
+            + "\n".join(base_ret)
+            + "\n  };\n}\n"
+        )
+        gold_source = (
+            iface_block
+            + f"export function {fn_name}(input: {input_iface}): {output_iface} {{\n"
+            + "\n".join(gold_body)
+            + "\n  return {\n"
+            + "\n".join(gold_ret)
+            + "\n  };\n}\n"
+        )
+
+        base_patch = _unified_diff(target_rel, "", base_source, is_new=True)
+        gold_patch = _unified_diff(target_rel, base_source, gold_source, is_new=False)
+
+        test_rel = f"{src_root}/__tests__/ruleConstraints_{seed}.test.ts"
         test_code = (
-            "import unittest\n"
-            f"from {module_import} import validate_cli_constraints\n\n"
-            "class TestRuleMixerConstraints(unittest.TestCase):\n"
-            "    def test_mutually_exclusive_flags(self):\n"
-            "        with self.assertRaises(ValueError):\n"
-            "            validate_cli_constraints(json_flag=True, csv_flag=True)\n\n"
-            "    def test_conditional_ssl_requirement(self):\n"
-            "        with self.assertRaises(ValueError):\n"
-            '            validate_cli_constraints(ssl_cert="cert.pem", ssl_key=None)\n\n'
-            "    def test_cascading_fallback_priority(self):\n"
-            "        res = validate_cli_constraints(\n"
-            '            cli_timeout=None, env_timeout="45", config_timeout=60\n'
-            "        )\n"
-            '        self.assertEqual(res["timeout"], 45)\n'
-            "        res_cli = validate_cli_constraints(\n"
-            '            cli_timeout=10, env_timeout="45", config_timeout=60\n'
-            "        )\n"
-            '        self.assertEqual(res_cli["timeout"], 10)\n\n'
-            "    def test_boundary_port_coercion(self):\n"
-            '        res = validate_cli_constraints(ports=["80", 443])\n'
-            '        self.assertEqual(res["ports"], [80, 443])\n'
-            "        with self.assertRaises(ValueError):\n"
-            "            validate_cli_constraints(ports=[70000])\n"
+            f'import {{ {fn_name} }} from "../ruleConstraints_{seed}";\n\n'
+            f'describe("{fn_name}", () => {{\n'
+            + "\n".join(jest_tests)
+            + "\n});\n"
         )
         test_patch = _unified_diff(test_rel, "", test_code, is_new=True)
 
         return CandidatePatches(
-            base_patch="",
+            base_patch=base_patch,
             gold_patch=gold_patch,
             test_patch=test_patch,
             candidate_summary=(
-                f"Enforce parametric CLI constraints ({', '.join(selected)}) in `{target_rel}`."
+                f"Implement `{fn_name}` ({', '.join(selected)}) in `{target_rel}`."
             ),
             raw_problem_statement=(
-                f"Implement `validate_cli_constraints` in `{target_rel}` supporting:\n"
-                "1. Mutually exclusive `--json` vs `--csv` flags (raising `ValueError`).\n"
-                "2. Conditional requirement where `--ssl-cert` requires `--ssl-key`.\n"
-                "3. Cascading timeout resolution (`cli_timeout` > `env_timeout` > `config_timeout` > default 30).\n"
-                "4. Boundary coercion for integer port lists in `[1, 65535]`."
+                f"Implement `{fn_name}` in `{target_rel}` to enforce:\n"
+                + "\n".join(spec_lines)
             ),
-            category=BehavioralCategory.CLI_ARGUMENT_PARSING,
-            difficulty="hard",
+            category=BehavioralCategory.TYPE_COERCION_VALIDATION,
+            difficulty="hard" if len(selected) >= 3 else "medium",
         )
 
-    def _pick_module_path(self, repo_config: RepoConfig) -> str:
-        if repo_config.source_roots:
-            root_prefix = repo_config.source_roots[0].rstrip("/")
-            return f"{root_prefix}/rule_constraints.py"
-        return self.target_module_rel
+    @staticmethod
+    def _pick_ts_src_root(repo_config: RepoConfig) -> str:
+        root = Path(repo_config.repo_path)
+        for candidate in repo_config.source_roots:
+            if (root / candidate).exists():
+                return candidate.rstrip("/")
+        return "src"
 
 
 class TriModeCandidateGenerator:

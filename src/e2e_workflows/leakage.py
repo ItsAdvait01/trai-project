@@ -233,7 +233,7 @@ class SpecSynthesizer:
         """Generate or refine problem_statement, scrub sensitive symbols, and verify."""
         draft = candidate.raw_problem_statement.strip()
 
-        if self.llm_provider is not None:
+        if self.llm_provider is not None and not candidate.preserve_problem_statement:
             sensitive = self.leakage_checker.extract_sensitive_symbols(
                 candidate, extra_forbidden=extra_forbidden
             )

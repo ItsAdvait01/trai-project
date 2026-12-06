@@ -59,7 +59,8 @@ class TaskBundleStore:
         return self.root_dir / task_id
 
     def exists(self, task_id: str) -> bool:
-        return self.bundle_path(task_id).exists()
+        target = self.bundle_path(task_id)
+        return (target / "manifest.json").is_file()
 
     def list_task_ids(self) -> list[str]:
         if not self.root_dir.exists():
@@ -93,7 +94,7 @@ class TaskBundleStore:
     ) -> TaskBundle:
         """Atomically write an immutable TaskBundle to `tasks/<task_id>/`."""
         target_dir = self.bundle_path(task_id)
-        if target_dir.exists():
+        if (target_dir / "manifest.json").exists():
             raise TaskBundleError(
                 f"TaskBundle {task_id!r} already exists at {target_dir}; bundles are immutable."
             )
@@ -153,7 +154,15 @@ class TaskBundleStore:
                 for path in staging_dir.iterdir():
                     os.chmod(path, stat.S_IREAD | stat.S_IRGRP | stat.S_IROTH)
 
-            os.replace(staging_dir, target_dir)
+            if target_dir.exists():
+                for path in staging_dir.iterdir():
+                    dest = target_dir / path.name
+                    if dest.exists():
+                        os.chmod(dest, stat.S_IWRITE | stat.S_IREAD)
+                    os.replace(path, dest)
+                shutil.rmtree(staging_dir, ignore_errors=True)
+            else:
+                os.replace(staging_dir, target_dir)
         except Exception as exc:
             shutil.rmtree(staging_dir, ignore_errors=True)
             raise TaskBundleError(f"Failed to commit TaskBundle {task_id!r}: {exc}") from exc
@@ -243,3 +252,35 @@ class TaskBundleStore:
             verification=verification,
             bundle_dir=str(target_dir),
         )
+
+    @staticmethod
+    def load_member2_task(task_json_path: str | Path) -> dict[str, object]:
+        """Load a Member 2 `task.json` handoff artifact preserving `problem_statement` and `base_commit`."""
+        from e2e_workflows.models import CandidatePatches
+
+        path = Path(task_json_path)
+        if not path.is_file():
+            raise TaskBundleError(f"Member 2 task.json not found at {path}")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        base_commit = data["base_commit"]
+        candidate = CandidatePatches(
+            base_patch=data.get("base_patch", ""),
+            gold_patch=data["gold_patch"],
+            test_patch=data["test_patch"],
+            raw_problem_statement=data["problem_statement"],
+            forbidden_symbols=tuple(data.get("leaked_symbols_removed", ())),
+            base_commit_override=base_commit,
+            category=BehavioralCategory(
+                data.get("category", BehavioralCategory.ERROR_HANDLING_EDGE_CASES.value)
+            ),
+            difficulty=data.get("difficulty", "medium"),
+            preserve_problem_statement=True,
+        )
+        return {
+            "task_id": data["task_id"],
+            "repo_name": data["repo_name"],
+            "base_commit": base_commit,
+            "mode": GenerationMode(data["mode"]),
+            "candidate": candidate,
+            "target_files": list(data.get("target_files", [])),
+        }

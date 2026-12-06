@@ -255,6 +255,7 @@ class TaskGenerationWorkflow:
             base_commit_override=active_candidate.base_commit_override,
             category=active_candidate.category,
             difficulty=active_candidate.difficulty,
+            preserve_problem_statement=active_candidate.preserve_problem_statement,
         )
 
         patch_err = self._validate_candidate_patches(active_candidate)
@@ -449,6 +450,26 @@ class TaskGenerationWorkflow:
             gate_results=gate_results,
             mutmut_report=mutmut_report,
             harden_attempts=harden_attempts,
+        )
+
+    def run_from_task_json(
+        self,
+        *,
+        task_json_path: str | Path,
+        repo_config: RepoConfig,
+        task_id_override: str | None = None,
+    ) -> Workflow1Result:
+        """Verify and commit an existing Member 2 `task.json` bundle using its recorded `base_commit` and `problem_statement`."""
+        loaded = TaskBundleStore.load_member2_task(task_json_path)
+        task_id = task_id_override or str(loaded["task_id"])
+        mode = loaded["mode"]
+        candidate: CandidatePatches = loaded["candidate"]  # type: ignore[assignment]
+        effective_cfg = replace(repo_config, base_commit=str(loaded["base_commit"]))
+        return self.run(
+            task_id=task_id,
+            mode=mode,  # type: ignore[arg-type]
+            repo_config=effective_cfg,
+            candidate=candidate,
         )
 
     @staticmethod

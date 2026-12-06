@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from e2e_workflows.bundle import TaskBundleStore
+from e2e_workflows.generators import RuleMixerCandidateGenerator
 from e2e_workflows.llm import MockLLMProvider
 from e2e_workflows.models import (
     CandidatePatches,
@@ -113,8 +114,8 @@ def _create_click_like_git_repo(root: Path) -> tuple[RepoConfig, str]:
     )
     config = replace(
         preset,
-        test_cmd="python -m unittest discover -s tests",
-        full_suite_cmd="python -m unittest discover -s tests",
+        test_cmd="pytest -q",
+        full_suite_cmd="pytest -q",
         mutmut_cmd_template="echo Killed: 9 && echo Survived: 1",
         mutmut_results_cmd="echo Killed: 9 && echo Survived: 1",
     )
@@ -176,7 +177,7 @@ class TestTriModeAndBlueprintPresets(unittest.TestCase):
         )
         self.assertTrue(res_rm.committed, res_rm.discard_details)
         self.assertEqual(res_rm.bundle.manifest.mode, GenerationMode.RULEMIXER)
-        self.assertIn("validate_cli_constraints", res_rm.bundle.gold_patch)
+        self.assertIn("validate_cli_rules_0", res_rm.bundle.gold_patch)
 
     def test_workflow2_timeout_outcome_and_failure_taxonomy(self) -> None:
         repo_cfg, patches = create_sample_git_repo(self.tmp_dir)
@@ -222,6 +223,130 @@ class TestTriModeAndBlueprintPresets(unittest.TestCase):
         self.assertEqual(res.record.failure_taxonomy, FailureTaxonomy.TIMEOUT.value)
         self.assertFalse(res.record.passed_feature_tests)
         self.assertFalse(res.record.passed_regression_tests)
+
+    def test_rule_mixer_16_distinct_click_tasks_with_hypothesis_and_base_assertions(self) -> None:
+        click_cfg, _ = _create_click_like_git_repo(self.tmp_dir)
+        seen_impls: set[str] = set()
+        seen_tests: set[str] = set()
+        for seed in range(16):
+            gen = RuleMixerCandidateGenerator(seed=seed)
+            cand = gen.generate_candidate(
+                mode=GenerationMode.RULEMIXER, repo_config=click_cfg
+            )
+            self.assertTrue(cand.base_patch.strip())
+            self.assertIn("from hypothesis import given", cand.test_patch)
+            self.assertIn("@given(", cand.test_patch)
+            seen_impls.add(cand.gold_patch)
+            seen_tests.add(cand.test_patch)
+
+        self.assertEqual(len(seen_impls), 16)
+        self.assertEqual(len(seen_tests), 16)
+
+    def test_member2_task_json_handoff_preserves_prompt_and_recorded_base_commit(self) -> None:
+        import json
+
+        click_cfg, c1 = _create_click_like_git_repo(self.tmp_dir)
+        # Deliberately pass HEAD in repo_config to prove run_from_task_json uses task.json's recorded c1!
+        head_cfg = replace(click_cfg, base_commit="HEAD")
+
+        # Build a Member 2 style task.json pinned to c1 with an explicit original problem_statement
+        calc_repo_cfg, patches = create_sample_git_repo(self.tmp_dir)
+        original_prompt = "Restore the exact division-by-zero ValueError behavior."
+        m2_task = {
+            "task_id": "m2-handoff-task",
+            "repo_name": "sample-calc",
+            "base_commit": calc_repo_cfg.base_commit,
+            "mode": "ablation",
+            "category": "error_handling_edge_cases",
+            "difficulty": "medium",
+            "problem_statement": original_prompt,
+            "leaked_symbols_removed": [],
+            "target_files": ["src/calculator.py"],
+            "base_patch": patches["base_patch"],
+            "gold_patch": patches["gold_patch"],
+            "test_patch": patches["test_patch"],
+            "verification": None,
+        }
+        task_json_path = self.tmp_dir / "task.json"
+        task_json_path.write_text(json.dumps(m2_task), encoding="utf-8")
+
+        store = TaskBundleStore(self.tmp_dir / "handoff_tasks", lock_readonly=True)
+        wf1 = TaskGenerationWorkflow(store=store, runner=LocalSubprocessRunner())
+        # Supply a different base_commit in repo_config; handoff must override with task.json's base_commit
+        wrong_commit_cfg = replace(calc_repo_cfg, base_commit="0000000000000000000000000000000000000000")
+        res = wf1.run_from_task_json(
+            task_json_path=task_json_path,
+            repo_config=wrong_commit_cfg,
+        )
+        self.assertTrue(res.committed, res.discard_details)
+        self.assertEqual(res.bundle.manifest.base_commit, calc_repo_cfg.base_commit)
+        self.assertEqual(res.bundle.problem_statement, original_prompt)
+
+    def test_zod_rule_mixer_generates_typescript_and_jest_failing_base_passing_gold(self) -> None:
+        zod_repo = self.tmp_dir / "zod_repo"
+        (zod_repo / "src" / "__tests__").mkdir(parents=True)
+        (zod_repo / "package.json").write_text('{"name": "zod-mini"}\n', encoding="utf-8")
+        shim_js = (
+            "import fs from 'node:fs';\n"
+            "import vm from 'node:vm';\n"
+            "import assert from 'node:assert/strict';\n"
+            "import { stripTypeScriptTypes } from 'node:module';\n"
+            "const implTs = fs.readFileSync('src/ruleConstraints_0.ts', 'utf8');\n"
+            "const testTs = fs.readFileSync('src/__tests__/ruleConstraints_0.test.ts', 'utf8');\n"
+            "const implJs = stripTypeScriptTypes(implTs).replace(/export /g, '');\n"
+            "const testJs = stripTypeScriptTypes(testTs).replace(/^import .*?;\\r?\\n/m, '');\n"
+            "const tests = [];\n"
+            "const describe = (_n, fn) => fn();\n"
+            "const test = (n, fn) => tests.push([n, fn]);\n"
+            "const expect = (v) => ({\n"
+            "  toBe: (e) => assert.strictEqual(v, e),\n"
+            "  toEqual: (e) => assert.deepStrictEqual(v, e),\n"
+            "  toThrow: () => assert.throws(v),\n"
+            "});\n"
+            "const ctx = vm.createContext({ describe, test, expect, Number, Boolean, Error });\n"
+            "vm.runInContext(implJs + '\\n' + testJs, ctx);\n"
+            "for (const [_n, fn] of tests) { fn(); }\n"
+        )
+        (zod_repo / "run_jest_shim.mjs").write_text(shim_js, encoding="utf-8")
+        subprocess.run(["git", "init", "--quiet"], cwd=str(zod_repo), check=True)
+        subprocess.run(["git", "config", "user.email", "dev@example.com"], cwd=str(zod_repo), check=True)
+        subprocess.run(["git", "config", "user.name", "Dev"], cwd=str(zod_repo), check=True)
+        subprocess.run(["git", "add", "."], cwd=str(zod_repo), check=True)
+        subprocess.run(["git", "commit", "--quiet", "-m", "init zod"], cwd=str(zod_repo), check=True)
+
+        jest_node_runner = "node run_jest_shim.mjs"
+
+        zod_cfg = replace(
+            RepoConfig.from_preset("colinhacks/zod", repo_path=str(zod_repo)),
+            test_cmd=jest_node_runner,
+            full_suite_cmd=jest_node_runner,
+            mutmut_cmd_template="echo Killed: 9 && echo Survived: 1",
+            mutmut_results_cmd="echo Killed: 9 && echo Survived: 1",
+        )
+        gen = RuleMixerCandidateGenerator(seed=0)
+        cand = gen.generate_candidate(mode=GenerationMode.RULEMIXER, repo_config=zod_cfg)
+
+        self.assertIn(".ts", cand.base_patch)
+        self.assertIn(".test.ts", cand.test_patch)
+        self.assertNotIn(".py", cand.gold_patch)
+        self.assertIn("describe(", cand.test_patch)
+        self.assertIn("expect(", cand.test_patch)
+
+        store = TaskBundleStore(self.tmp_dir / "zod_tasks", lock_readonly=True)
+        wf1 = TaskGenerationWorkflow(
+            store=store,
+            runner=LocalSubprocessRunner(),
+        )
+        res = wf1.run(
+            task_id="zod-rulemixer-0",
+            mode=GenerationMode.RULEMIXER,
+            repo_config=zod_cfg,
+            candidate=cand,
+        )
+        self.assertTrue(res.committed, res.discard_details)
+        self.assertTrue(res.bundle.verification.gate_1_base_fails)
+        self.assertTrue(res.bundle.verification.gate_2_gold_passes)
+        self.assertTrue(res.bundle.verification.gate_3_regression_passes)
 
 
 if __name__ == "__main__":

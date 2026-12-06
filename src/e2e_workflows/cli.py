@@ -105,6 +105,32 @@ def _cmd_generate(args: argparse.Namespace) -> int:
         ),
     )
 
+    if args.task_json:
+        loaded = TaskBundleStore.load_member2_task(args.task_json)
+        task_id = args.task_id or str(loaded["task_id"])
+        result = wf1.run_from_task_json(
+            task_json_path=args.task_json,
+            repo_config=repo_config,
+            task_id_override=task_id,
+        )
+        output = {
+            "committed": result.committed,
+            "task_id": result.task_id,
+            "mode": loaded["mode"].value,
+            "base_commit": loaded["base_commit"],
+            "bundle_path": result.bundle_path,
+            "discard_reason": (
+                result.discard_reason.value if result.discard_reason else None
+            ),
+            "discard_details": result.discard_details,
+            "mutation_score": (
+                result.mutmut_report.score_percent if result.mutmut_report else None
+            ),
+            "harden_attempts": result.harden_attempts,
+        }
+        print(json.dumps(output, indent=2))
+        return 0 if result.committed else 2
+
     modes = list(GenerationMode) if args.mode == "all" else [GenerationMode(args.mode)]
     outputs = []
     all_ok = True
@@ -198,12 +224,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     # Workflow 1
     gen = sub.add_parser("generate", help="Run Workflow 1: Task Generation & Verification")
-    gen.add_argument("--task-id", required=True)
+    gen.add_argument("--task-id", default=None)
     gen.add_argument(
         "--mode",
-        required=True,
+        default="rulemixer",
         choices=[m.value for m in GenerationMode] + ["all"],
     )
+    gen.add_argument("--task-json", help="Path to Member 2 task.json handoff file")
     gen.add_argument("--count", type=int, default=1)
     gen.add_argument("--repo-config", help="Path to RepoConfig JSON file")
     gen.add_argument(

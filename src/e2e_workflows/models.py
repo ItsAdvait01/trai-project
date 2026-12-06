@@ -77,7 +77,7 @@ class RepoConfig:
     docker_image: str = "click-sandbox:latest"
     test_cmd: str = "pytest -q"
     full_suite_cmd: str = "pytest -q"
-    mutmut_cmd_template: str = "mutmut run --paths-to-mutate={paths}"
+    mutmut_cmd_template: str = 'mutmut run --paths-to-mutate={paths} --runner="python -m pytest -q"'
     mutmut_results_cmd: str = "mutmut results"
     python_bin: str = "python"
     source_roots: tuple[str, ...] = ("src/click",)
@@ -211,6 +211,7 @@ class CandidatePatches:
     base_commit_override: str | None = None
     category: BehavioralCategory = BehavioralCategory.ERROR_HANDLING_EDGE_CASES
     difficulty: str = "medium"
+    preserve_problem_statement: bool = False
 
 
 @dataclass
