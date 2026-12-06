@@ -1,0 +1,9 @@
+[project]
+name = "observatory-dashboard"
+version = "0.1.0"
+description = "Observatory Dashboard — Control room & Demo Day interface for verified coding benchmark task generation and frontier model evaluation."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+]

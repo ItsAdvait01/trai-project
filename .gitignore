@@ -1,7 +1,15 @@
 .venv/
+venv/
 repositories/
 __pycache__/
+*.py[cod]
+*$py.class
 .coverage
 .pytest_cache/
+.mutmut-cache/
+*.egg-info/
+dist/
+build/
+eval_logs/
 
 .DS_Store
