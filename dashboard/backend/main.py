@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -128,6 +128,8 @@ def _run_factory(repo: str, mode: str):
 
     mode_value = {"Ablation": "ablation", "Time-Machine": "timemachine", "Rule-Mixer": "rulemixer"}[mode]
     runner_kind = os.environ.get("TRAI_RUNNER", "docker").lower()
+    if runner_kind not in {"docker", "local"}:
+        raise ValueError("TRAI_RUNNER must be docker or local")
     runner = DockerRunner() if runner_kind == "docker" else LocalSubprocessRunner()
     task_id = f"dashboard-{repo.rsplit('/', 1)[-1]}-{mode_value}-{uuid4().hex[:10]}"
     workflow = TaskGenerationWorkflow(
@@ -156,7 +158,12 @@ async def generate_task_stream(
         yield _sse("log", _log("INFO", f"[factory] Starting real Workflow 1 for {repo} in {mode}."))
         yield _sse("log", _log("INFO", f"[factory] Saving task bundles under {TASKS_ROOT}."))
         try:
-            result = await asyncio.to_thread(_run_factory, repo, mode)
+            work = asyncio.create_task(asyncio.to_thread(_run_factory, repo, mode))
+            while not work.done():
+                done, _ = await asyncio.wait({work}, timeout=10)
+                if not done:
+                    yield ": workflow running\n\n"
+            result = await work
         except Exception as exc:
             yield _sse("failed", {"message": f"Workflow could not run: {exc}"})
             return
@@ -217,6 +224,8 @@ if FRONTEND_DIST.exists():
 
     @app.get("/{full_path:path}")
     def serve_spa(full_path: str) -> FileResponse:
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Unknown API endpoint")
         target = (FRONTEND_DIST / full_path).resolve()
         if target.is_relative_to(FRONTEND_DIST) and target.is_file():
             return FileResponse(str(target))

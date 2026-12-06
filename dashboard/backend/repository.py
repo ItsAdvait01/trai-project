@@ -37,7 +37,8 @@ def _legacy_bundle(directory: Path) -> dict[str, Any] | None:
         "created_at": task.get("created_at", ""),
         "problem_statement": task.get("problem_statement", ""),
         "scrubbed_symbols": task.get("leaked_symbols_removed", []),
-        "patches": {f"{name}_patch": task.get(f"{name}_patch", "")
+        "patches": {f"{name}_patch": (directory / f"{name}.patch").read_text(encoding="utf-8")
+                    if (directory / f"{name}.patch").is_file() else task.get(f"{name}_patch", "")
                     for name in ("base", "gold", "test")},
         "verification": verification,
     }

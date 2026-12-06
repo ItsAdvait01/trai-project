@@ -31,7 +31,7 @@ export function HomeScreen({ overview, onTaskGenerated, onInspectTask }: HomeScr
 
   const [repo, setRepo] = useState<string>(options.repos[0] ?? "pallets/click");
   const [mode, setMode] = useState<TaskMode>(options.modes[0] ?? "Ablation");
-  const [category, setCategory] = useState<string>(
+  const [category] = useState<string>(
     options.categories[0] ?? "CLI Option Parsing & Defaults"
   );
 
@@ -260,22 +260,8 @@ export function HomeScreen({ overview, onTaskGenerated, onInspectTask }: HomeScr
             </div>
 
             <div className="obs-field">
-              <label htmlFor="factory-category" className="obs-label">
-                Behavioral Category
-              </label>
-              <select
-                id="factory-category"
-                className="obs-select"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                disabled={isStreaming}
-              >
-                {options.categories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+              <span className="obs-label">Behavioral Category</span>
+              <p>Assigned by the generator from the selected task.</p>
             </div>
           </div>
 

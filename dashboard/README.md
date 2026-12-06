@@ -11,8 +11,7 @@ python3 -m pip install -e ".[dev]"
 python3 -m pip install -e ./dashboard
 npm --prefix dashboard/frontend ci
 npm --prefix dashboard/frontend run build
-cd dashboard
-PYTHONPATH=../src python3 -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+python3 scripts/serve_dashboard.py
 ```
 
 Open `http://127.0.0.1:8000`.
@@ -28,3 +27,5 @@ The workflow uses Docker by default, matching the project sandbox configuration.
 ## Model Arena
 
 Workflow 2 JSONL records are read from `eval_logs/`. Pass@1 uses the first recorded attempt for each model and task. With no run records, the dashboard shows an empty state instead of example scores.
+
+The category is assigned by the generator. Generation streams keepalive messages while verification is running. The inspector reads the actual sibling patch files for every bundle format.
